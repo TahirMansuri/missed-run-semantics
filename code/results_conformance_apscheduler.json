@@ -1,0 +1,54 @@
+{
+ "mutants": [
+  {
+   "mutant": "W=INF instead of grace 1 s",
+   "traces": 7533,
+   "mismatches": 4212
+  },
+  {
+   "mutant": "CATCH=All (nograce)",
+   "traces": 7533,
+   "mismatches": 1620
+  },
+  {
+   "mutant": "OVERLAP=BufOneLatest (nograce)",
+   "traces": 7533,
+   "mismatches": 1710
+  },
+  {
+   "mutant": "OVERLAP=BufAll (nograce)",
+   "traces": 7533,
+   "mismatches": 3492
+  },
+  {
+   "mutant": "OVERLAP=Allow (nograce)",
+   "traces": 7533,
+   "mismatches": 4818
+  },
+  {
+   "mutant": "CATCH=None (nograce)",
+   "traces": 7533,
+   "mismatches": 4212
+  }
+ ],
+ "apscheduler_version": "3.11.3",
+ "H": 8,
+ "P": 2,
+ "D": 3,
+ "max_down": 3,
+ "rows": [
+  {
+   "config": "aps_default",
+   "traces": 7533,
+   "mismatches": 0,
+   "first_mismatch": null
+  },
+  {
+   "config": "aps_nograce",
+   "traces": 7533,
+   "mismatches": 0,
+   "first_mismatch": null
+  }
+ ],
+ "all_match": true
+}

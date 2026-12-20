@@ -1,0 +1,660 @@
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{pifont}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\newcommand{\cmark}{{\color[HTML]{1a7f37}\ding{51}}}
+\newcommand{\xmark}{{\color[HTML]{c0392b}\ding{55}}}
+\newcommand{\authornote}[1]{\par\noindent{\color{red}\textbf{[#1]}}\par}
+\newtheorem{proposition}{Proposition}
+
+\graphicspath{{figs/}}
+\raggedbottom
+\input{numbers}
+
+\begin{document}
+
+\title[What Happens to a Missed Run?]
+{What Happens to a Missed Run? A Machine-Checked Comparison of Missed-Run and Overlap Semantics in Six Job Schedulers}
+
+\author*[1]{Tahir Husen Najir Mansuri}\email{tahirmansuri086@gmail.com}
+\affil[1]{S.T.E.S.\ \& Co-operative Education Society's Institute of Management Research and Development (IMRD), Shahada, Maharashtra, India}
+
+\abstract{Periodic jobs (backups, reports, data loads, clean-ups) are run by schedulers
+such as cron, systemd timers, Kubernetes CronJobs, APScheduler, Apache Airflow and
+Temporal. Two situations occur routinely: the scheduler is unavailable when a run is
+due, and a run is due while the previous one is still active. What each scheduler then
+does --- run late, run once, run every missed instance, skip, queue, or terminate the
+active run --- is configured through settings whose meaning is spread across
+documentation and source code, and it is rarely compared. We extract these semantics from
+the source code and documentation of the six schedulers and express all
+\NConfigs{} common configurations as instances of a single TLA$^+$ model with three
+parameters: the catch-up rule, the overlap rule and a starting deadline. Five properties
+are checked with the TLC model checker in three environments (long jobs, scheduler
+outages, both): no overlap, no lost run, no terminated run, bounded start delay and
+freshness. Under outages no configuration satisfies all five; each one gives up a
+different property, and every violation comes with a counterexample of at most
+\MaxCex{} steps. The model is validated against real code. An executable mirror reproduces
+TLC's state graph exactly in all \NFullGraph{} cases, and on exhaustive sets of
+environment traces it agrees with unmodified APScheduler~\APSVersion{} (2$\times$\APSTraces{}
+traces), with Temporal's buffer-resolution function (\TempTraces{} traces) and with Airflow~\AFVersion{}
+timetables, while deliberately wrong models are rejected. A Monte-Carlo study over
+\SimDays{}-day hourly schedules quantifies the consequences. With an overloaded job,
+systemd, APScheduler defaults and Temporal's default policy lose about a quarter of all
+runs, Kubernetes \texttt{Forbid} loses \ThreeForbidLoss\%, and queue-all policies lose
+none but start runs \ThreeBufAllDelay{} minutes late on average. We also find that after
+an outage Temporal's default policy starts the \emph{oldest} missed run while Kubernetes
+and systemd start the newest, and that a newest-first backfill policy, which none of the
+six schedulers offers, satisfies a combination of guarantees that no existing
+configuration provides. Specification, code and data are released.}
+
+\keywords{job scheduling, cron, Kubernetes CronJob, workflow orchestration, TLA$^+$, model checking, conformance testing}
+
+\maketitle
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+\authornote{DRAFT INTRODUCTION --- to be rewritten by the author in his own words before submission}
+
+Almost every software organisation runs periodic jobs. Backups, report generation,
+certificate renewal, cache warm-up, data ingestion and clean-up tasks are started by a
+scheduler at fixed times. The classic Unix \texttt{cron} daemon has been joined by systemd
+timers on Linux hosts, by the CronJob resource in Kubernetes, by in-process libraries
+such as APScheduler, and by workflow platforms such as Apache Airflow and Temporal.
+
+Two situations are routine for all of them. First, the scheduler may be unavailable when
+a run is due: a host is rebooted or suspended, a controller restarts, a database is
+unreachable. Second, a run may become due while the previous run is still active,
+because the job became slower as data grew. What happens next differs from scheduler to
+scheduler and from setting to setting. The missed run may be executed late, executed
+once for several missed instances, executed for every missed instance, or silently
+dropped. The new run may start in parallel, wait in a queue, be skipped, or terminate the
+active run. None of these choices is wrong in itself, but each one gives up something:
+completeness, timeliness, freshness of the processed data, or isolation between runs.
+Failures of this kind are quiet --- nothing crashes, a run simply does not happen or
+processes stale data --- and studies of cloud incidents show how often such partial and
+silent failures matter in practice~\cite{gunawi2014,gunawi2016}.
+
+The semantics are documented, but piecemeal. Each project describes its own settings in
+its own vocabulary, details are sometimes only visible in source code, and behaviour
+changes between versions. To our knowledge there is no side-by-side, precise comparison
+of what the common configurations of these schedulers guarantee. This paper provides one.
+It addresses four research questions:
+\begin{itemize}
+\item \textbf{RQ1} What are the missed-run and overlap semantics of widely used schedulers,
+and can they be captured in one formal model?
+\item \textbf{RQ2} Which correctness guarantees does each configuration provide, in which
+environments?
+\item \textbf{RQ3} Does the model faithfully reflect the real implementations?
+\item \textbf{RQ4} How large are the practical consequences under realistic outages and
+overload?
+\end{itemize}
+
+\noindent The contributions are:
+\begin{enumerate}
+\item A source-level extraction of the missed-run and overlap semantics of six schedulers
+(cron, systemd timers, Kubernetes CronJob, APScheduler, Airflow, Temporal) and their
+classification by three parameters (Sect.~\ref{sec:semantics}).
+\item A single parameterised TLA$^+$ model covering \NConfigs{} product configurations,
+five correctness properties, and a proposition on which combinations are unattainable
+(Sect.~\ref{sec:model}).
+\item A guarantee matrix for all configurations in three environments, obtained with
+\NRunsMain{} TLC runs, each violation with a shortest counterexample (Sect.~\ref{sec:rq2}).
+\item Evidence that the model matches real code: exact state-graph agreement of an
+executable mirror and trace conformance against APScheduler, Temporal and Airflow code,
+with deliberately wrong models rejected (Sect.~\ref{sec:rq3}).
+\item A Monte-Carlo quantification of lost runs, start delay and staleness, and a
+decision guide for practitioners; it also identifies a newest-first backfill policy that
+no studied scheduler offers (Sects.~\ref{sec:rq4} and~\ref{sec:discussion}).
+\end{enumerate}
+
+Section~\ref{sec:related} discusses related work, Sect.~\ref{sec:setup} the experimental
+setup, Sect.~\ref{sec:threats} threats to validity, and Sect.~\ref{sec:concl} concludes.
+
+%=====================================================================
+\section{Background and related work}\label{sec:related}
+
+\paragraph{Periodic tasks in real-time systems.}
+Real-time scheduling theory has studied periodic tasks since Liu and Layland's analysis
+of rate-monotonic and deadline-driven scheduling~\cite{liu1973}. Overload is handled by
+models that permit some instances to be skipped: the skip-over model bounds how often an
+instance may be dropped~\cite{koren1995}, $(m,k)$-firm deadlines require that at least $m$
+of any $k$ consecutive instances meet their deadlines~\cite{hamdaoui1995}, and weakly hard
+systems generalise such constraints~\cite{bernat2001}. These models concern processor
+scheduling with known execution times. They do not address what a service-level
+scheduler does with instances that fell due while the scheduler itself was down, nor the
+catch-up and overlap settings exposed by today's job schedulers, which are the subject of
+this paper. Our properties are nevertheless related: \emph{NoLoss} corresponds to a
+firm-deadline system that may not skip, and \emph{BoundedLateness} to a deadline.
+
+\paragraph{Cluster managers and controller reliability.}
+Kubernetes descends from Google's Borg and Omega~\cite{verma2015,burns2016}; the CronJob
+controller is one of its built-in controllers. Controller reliability has been studied
+by testing and verification. Sieve perturbs a controller's view of cluster state to
+expose bugs~\cite{sun2022sieve}, Acto tests operators end to end~\cite{gu2023acto}, Anvil
+verifies liveness of controllers written in Rust~\cite{sun2024anvil}, and Kivi model
+checks interactions between Kubernetes controllers and their
+configurations~\cite{liu2024kivi}. Sila\c{s} and Cr\u{a}ciun check Kubernetes audit logs
+against a TLA$^+$ trace specification~\cite{silas2026}. These works target controller
+implementations and their bugs. We study instead the \emph{specified} semantics of
+scheduling settings across several products, including correct behaviour that users may
+not expect.
+
+\paragraph{TLA$^+$ in practice and model--code conformance.}
+TLA$^+$ and its model checker TLC~\cite{lamport2002,yu1999} are used in industry to find
+design errors before implementation~\cite{newcombe2015}; Konnov et al.\ compare the
+available tools~\cite{konnov2022}. Relating a specification to code is a known
+difficulty. Trace validation checks recorded executions of a program against a TLA$^+$
+specification~\cite{cirstea2024}, and smart casual verification combines specification,
+model checking and testing for a production system~\cite{howard2025}. Our conformance
+step is in the same spirit and also follows model-based testing~\cite{utting2012}: we run
+real scheduler code on exhaustive sets of small environment traces and compare outcomes
+with the model. Following mutation analysis~\cite{jia2011}, we also check that
+deliberately wrong models are rejected, which shows that the comparison is able to detect
+a mismatch.
+
+\paragraph{Empirical studies of schedulers and time.}
+Yasmin et al.\ analyse developer questions about Apache Airflow and report incorrect
+workflow configuration among the root causes of problems~\cite{yasmin2024}. Tiwari et al.\
+study date and time bugs and find time-zone handling to be the largest
+category~\cite{tiwari2025}. Practitioner guides note that cron starts a job even if the
+previous instance is still running~\cite{cronitor}. We are not aware of work that
+formalises and compares missed-run and overlap semantics across schedulers.
+
+\paragraph{Positioning.}
+The paper combines three elements that, to our knowledge, have not been put together for
+this problem: (i) semantics taken from source code rather than from documentation alone,
+(ii) one model in which all configurations are instances, so that every configuration is
+checked against the same properties, and (iii) conformance against the real code of
+three of the systems. The comparison baselines are the configurations themselves: each
+configuration is compared with all others on the same properties, environments and
+workloads.
+
+%=====================================================================
+\section{Missed-run and overlap semantics of six schedulers (RQ1)}\label{sec:semantics}
+
+We read the relevant source code of each scheduler at the version current on
+20~December 2026, together with its documentation. Table~\ref{tab:semantics} summarises
+the outcome; the source files are archived with their SHA-256 hashes in the replication
+package. Every behaviour is described by three parameters.
+
+\begin{description}
+\item[Catch-up rule (CATCH).] What happens to nominal times that passed while the
+scheduler was unavailable: \emph{None} (they are not run), \emph{Latest} (only the most
+recent one is considered) or \emph{All} (every one is considered).
+\item[Overlap rule (OVERLAP).] What happens to a candidate run when a previous run is
+still active: \emph{Allow} (start in parallel), \emph{Skip} (drop it),
+\emph{BufOneFirst} (keep the oldest waiting candidate, drop newer ones),
+\emph{BufOneLatest} (keep only the newest waiting candidate), \emph{BufAll} (queue all,
+oldest first) or \emph{Replace} (terminate the active run and start the newest
+candidate).
+\item[Starting deadline (W).] How late a run may start; a candidate older than $W$ is
+dropped. $W=\infty$ means no deadline.
+\end{description}
+
+\begin{table*}[t]
+\caption{Semantics of the studied configurations, derived from source code and documentation.}\label{tab:semantics}
+\footnotesize
+\begin{tabular}{@{}p{4.3cm}p{1.1cm}p{1.9cm}p{1.1cm}p{6.2cm}@{}}
+\toprule
+Configuration & CATCH & OVERLAP & W & Evidence\\
+\midrule
+cron (Vixie/cronie) & None & Allow & 0 & no record of past runs; overlap~\cite{cronitor}\\
+systemd timer & None & Skip & 0 & active unit ``simply left running''~\cite{systemdtimer}\\
+systemd, \texttt{Persistent=true} & Latest & Skip & $\infty$ & triggers once after a miss~\cite{systemdtimer}\\
+K8s CronJob \texttt{Allow} (default) & Latest & Allow & $\infty$ & \texttt{mostRecentScheduleTime}~\cite{k8ssource,k8scronjob}\\
+K8s CronJob \texttt{Forbid} & Latest & BufOneLatest & $\infty$ & \texttt{syncCronJob}: no new Job while active; \texttt{LastScheduleTime} kept\\
+\quad + \texttt{startingDeadlineSeconds} & Latest & BufOneLatest & $d$ & \texttt{tooLate} check\\
+K8s CronJob \texttt{Replace} & Latest & Replace & $\infty$ & active Jobs deleted\\
+APScheduler 3.x defaults & Latest & Skip & 1\,s & \texttt{coalesce=True}, \texttt{max\_instances=1}, grace 1\,s~\cite{apscheduler}\\
+APScheduler, no grace & Latest & Skip & $\infty$ & \texttt{misfire\_grace\_time=None}\\
+Airflow \texttt{catchup=True}, \texttt{max\_active\_runs=1} & All & BufAll & $\infty$ & \texttt{next\_dagrun\_info}; no new run above limit~\cite{airflowsrc}\\
+Airflow \texttt{catchup=True} (limit 16) & All & Allow & $\infty$ & default \texttt{max\_active\_runs\_per\_dag=16}\\
+Airflow \texttt{catchup=False} (default) & Latest & Allow & $\infty$ & \texttt{\_skip\_to\_latest}\\
+Temporal \texttt{Skip} (default) & All & Skip & window & \texttt{processTimeRange}, \texttt{ProcessBuffer}~\cite{temporalsrc,temporaldocs}\\
+Temporal \texttt{BufferOne} & All & BufOneFirst & window & \texttt{ProcessBuffer}\\
+Temporal \texttt{BufferAll} & All & BufAll & window & buffer limit 1000\\
+Temporal \texttt{TerminateOther} & All & Replace & window & \texttt{ProcessBuffer}\\
+Temporal \texttt{AllowAll} & All & Allow & window & \texttt{ProcessBuffer}\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Four observations from the extraction are worth stating explicitly.
+
+\emph{Kubernetes.} The controller computes only the most recent unmet schedule time since
+the last scheduled time; earlier missed times are never started. With \texttt{Forbid},
+no Job is created while one is active, and because \texttt{LastScheduleTime} is not
+advanced, the newest unmet time is retried at later synchronisations, subject to
+\texttt{startingDeadlineSeconds}. Older documentation stated that a CronJob with more than
+100 missed schedules is not started; the current source only records a warning and
+still starts the most recent missed time. Version therefore matters, and our results
+refer to the current code.
+
+\emph{Temporal.} All nominal times within the catch-up window (default one year) are
+appended to a buffer in time order, and the buffer is resolved by the function
+\texttt{ProcessBuffer}. With the default \texttt{Skip} policy and nothing running, the
+\emph{first} entry starts and the later ones are skipped. After an outage Temporal
+therefore starts the oldest missed run, whereas Kubernetes and systemd start the newest.
+
+\emph{APScheduler.} With the default \texttt{coalesce=True}, only the latest due time is
+submitted; if the maximum number of instances is reached, the run times are dropped while
+the next run time still advances. The default grace period of one second means that any
+run that cannot start within a second of its nominal time is reported as missed.
+
+\emph{Airflow.} With \texttt{catchup=True} the timetable yields every data interval not yet
+run; with \texttt{catchup=False} (the default in Airflow~3) it skips to the latest complete
+interval. Concurrency is limited by \texttt{max\_active\_runs} (16 by default); runs above
+the limit are created later rather than dropped.
+
+Two systems in Table~\ref{tab:semantics} have the same parameters
+(systemd~\texttt{Persistent=true} and APScheduler without grace); they are kept as
+separate rows because they are separate products. We also add one hypothetical
+configuration, \emph{newest-first backfill}: catch up all missed times, never overlap,
+and start the newest waiting time first. It is not offered by any of the six schedulers
+and is included to test whether a different combination of guarantees is attainable.
+
+%=====================================================================
+\section{A unified model}\label{sec:model}
+
+\subsection{State and actions}
+The TLA$^+$ module \texttt{MissedRuns} has constants for the horizon $H$, the period $P$
+(nominal times are the multiples of $P$ up to $H$), the maximum job duration $D$, an
+outage budget $O_D$ (the total number of ticks the scheduler may be down), the deadline
+$W$, the two rules CATCH and OVERLAP, and the lateness bound $L$ used by one property.
+The state consists of the current tick, the number of down ticks used, the last tick at
+which the scheduler ran, the buffer of waiting nominal times, the set of active runs
+(nominal time and start tick), an outcome per nominal time (\emph{wait}, \emph{start},
+\emph{drop} or \emph{kill}), the start tick of each run, and a flag recording whether a
+stale start has occurred.
+
+There are two actions. \textsf{Finish} ends an active run that has run for at least one
+tick. \textsf{Tick}$(up)$ advances time by one tick; it is enabled only if no run would
+exceed $D$, and it can choose $up=\textsc{false}$ while the outage budget lasts. If the
+scheduler is down, nothing else changes. If it is up at tick $n$, the set $U$ of nominal
+times that became due since it last ran is computed; the catch-up rule selects candidates
+from $U$ (none of the earlier ones, the latest, or all); candidates are appended to the
+buffer; entries older than $W$ are dropped; and the overlap rule decides which entries
+start, which stay buffered and whether the active run is terminated. All other entries
+are dropped. Job durations and outages are thus chosen non-deterministically, and TLC
+explores all their combinations within the bounds.
+
+\subsection{Properties}
+Let $N$ be the set of nominal times. The five properties are invariants:
+\begin{description}
+\item[NoOverlap] at most one run is active at any time;
+\item[NoLoss] no nominal time is ever dropped;
+\item[NoKill] no started run is terminated;
+\item[BoundedLateness] every started run started at most $L$ ticks after its nominal
+time (we use $L=P$, one period);
+\item[Freshness] a run for nominal time $x$ is never started while a newer nominal time
+$y>x$ is due and not started in the same step.
+\end{description}
+NoLoss and NoKill together mean that no run is lost; BoundedLateness expresses
+timeliness; Freshness expresses that the scheduler does not process old data while newer
+data is waiting. Runs still waiting at the horizon are not counted as lost.
+
+\subsection{Unattainable combinations}
+
+\begin{proposition}\label{prop:imposs}
+Consider any scheduler that eventually decides every due nominal time, that is, starts it
+or drops it. If the scheduler can be unavailable from a nominal time $t$ until more than
+$L$ ticks after $t$, the scheduler cannot satisfy both NoLoss and BoundedLateness.
+\end{proposition}
+\begin{proof}
+Take an execution in which the scheduler is down from tick $t$ to a tick $t'>t+L$. No
+decision can be taken while the scheduler is down, so the decision for $t$ is taken at a
+tick $\ge t'$. If $t$ is started, it starts more than $L$ ticks after its nominal time
+and BoundedLateness is violated; if it is dropped, NoLoss is violated.
+\end{proof}
+
+The proposition is elementary, but it fixes the frame for the results: under outages
+every configuration has to choose between losing runs and running them late. The
+interesting questions are which further properties a configuration keeps, and how much
+it loses in practice. Freshness is in tension with completeness in a subtler way: a
+queue that serves the oldest entry first (BufAll) keeps NoLoss and NoOverlap but violates
+Freshness. The hypothetical newest-first backfill shows that this particular conflict is
+not fundamental (Sect.~\ref{sec:rq2}).
+
+%=====================================================================
+\section{Experimental setup}\label{sec:setup}
+
+Figure~\ref{fig:approach} gives an overview of the method.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=5mm and 6mm,
+  box/.style={draw, rounded corners=1.5pt, align=center, minimum height=9mm, text width=2.4cm, fill=gray!6},
+  res/.style={draw, rounded corners=1.5pt, align=center, minimum height=9mm, text width=2.4cm, fill=blue!6},
+  arr/.style={-{Stealth[length=1.6mm]}, thin}]
+\node[box] (src) {Source code and docs of six schedulers};
+\node[box, right=of src] (tla) {TLA$^+$ model \texttt{MissedRuns} (3 parameters)};
+\node[res, right=of tla] (tlc) {TLC guarantee matrix (RQ2)};
+\node[box, below=of tla] (mir) {Executable mirror \texttt{model.py}};
+\node[box, below=of src] (real) {Real code: APScheduler, Temporal, Airflow};
+\node[res, right=of mir] (conf) {Conformance (RQ3)};
+\node[box, below=of mir] (sim) {Monte-Carlo simulator};
+\node[res, right=of sim] (mc) {Loss, delay, staleness (RQ4)};
+\draw[arr] (src) -- (tla); \draw[arr] (tla) -- (tlc);
+\draw[arr] (tla) -- node[left, font=\tiny]{same states} (mir);
+\draw[arr] (real) -- node[above, font=\tiny]{traces} (mir);
+\draw[arr] (mir) -- (conf);
+\draw[arr] (mir) -- node[left, font=\tiny]{same traces} (sim); \draw[arr] (sim) -- (mc);
+\end{tikzpicture}
+\caption{Overview of the method. Each arrow labelled ``same'' is an equivalence that is
+checked automatically.}\label{fig:approach}
+\end{figure}
+
+\paragraph{Model checking (RQ2).}
+Each configuration is checked against each property separately in three environments, so
+that every cell of the guarantee matrix has its own verdict and, if violated, its own
+shortest counterexample (TLC searches breadth-first). The main bounds are $H=18$, $P=3$
+(six nominal times) with E1 \emph{long jobs} ($D=5$, no outage), E2 \emph{outages} ($D=1$,
+up to six down ticks) and E3 \emph{both} ($D=5$, six down ticks). This gives
+\NConfigsAll{} configurations $\times$ 3 environments $\times$ 5 properties
+$=$ \NRunsMain{} runs. A second, smaller set of bounds ($H=8$, $P=2$, $D\le3$, up to three
+down ticks; \NRunsSmall{} runs) is used for trace conformance.
+
+\paragraph{Conformance (RQ3).}
+\emph{State-graph conformance.} An executable Python mirror of the specification
+(\texttt{model.py}) computes the reachable state graph by breadth-first search. Its number
+of distinct states is compared with TLC's for every configuration and environment, on the
+main bounds (\NFullGraph{} cases, TLC run with no property other than type correctness).
+\emph{Trace conformance.} For a concrete environment trace (a set of down ticks and a
+duration per run) the mirror gives a deterministic outcome per nominal time. We enumerate
+all traces on the small bounds --- every set of at most three down ticks out of eight and
+every assignment of durations 1--3 to the four nominal times, \APSTraces{} traces --- and
+compare the mirror with real code:
+(i) \emph{APScheduler~\APSVersion{}}: the unmodified scheduler, job store, interval
+trigger, coalescing, instance limit and grace check are driven by a fake clock; the thread
+pool is replaced by a synchronous executor that keeps an instance active for the trace's
+duration; scheduler unavailability means that the scheduler does not wake at that tick.
+(ii) \emph{Temporal}: the unmodified source file containing \texttt{ProcessBuffer} is
+compiled in a Go harness whose loop follows \texttt{processTimeRange} and
+\texttt{processBuffer} in \texttt{workflow.go}; because the generated protocol-buffer
+package could not be downloaded in our build environment, the overlap-policy enumeration
+type was re-declared with the values of the official API module.
+(iii) \emph{Airflow~\AFVersion{}}: the real cron and delta data-interval timetables are
+queried as the scheduler loop does, with a patched clock; this checks the catch-up rule
+only, not \texttt{max\_active\_runs}.
+For each system we also run deliberately wrong models (a different catch-up rule, overlap
+rule or deadline) to confirm that the comparison detects mismatches.
+
+\paragraph{Monte-Carlo study (RQ4).}
+An hourly job ($P=12$ ticks of five minutes) is simulated for \SimDays{} days under three
+scenarios with \SimSeeds{} random seeds each. Scheduler outages arrive as a Poisson
+process with log-normal durations (median 10 minutes, $\sigma=1$, 0.25 outages per week)
+in S1 \emph{healthy}; S2 \emph{unstable infrastructure} has two outages per week with a
+median of 45 minutes. Job durations are log-normal with median 0.2$P$ (S1, S2) or 0.8$P$
+(S3 \emph{overloaded}, where a sizeable fraction of runs exceeds the period), $\sigma=0.5$.
+Average total down time per month is \DownOne{} minutes in S1 and S3 and \DownTwo{} minutes
+in S2. A deadline of 1\,s is modelled as $W=0$, \texttt{startingDeadlineSeconds}=600 as two
+ticks. The simulator is an $O(1)$-per-tick re-implementation of the mirror's trace mode;
+before any experiment it is checked to give identical results to the mirror on all
+\SimEquiv{} small traces of all configurations. We report the share of runs lost
+(dropped or terminated), the mean and maximum start delay, and the number of stale
+starts, with 95\% bootstrap intervals in the replication package.
+
+\paragraph{Environment.}
+All experiments ran on a 2-core Intel Xeon (2.10\,GHz) with 7\,GB RAM, OpenJDK~21.0.13, TLC
+version 2026.12.16 (\texttt{tla2tools.jar}), Python~3.13.18, Go~1.24.7.
+
+%=====================================================================
+\section{Results}\label{sec:results}
+
+\subsection{RQ2: guarantees of each configuration}\label{sec:rq2}
+
+\begin{table*}[t]
+\caption{Guarantee matrix (main bounds, \NRunsMain{} TLC runs). \cmark: property holds on
+all reachable states; \xmark$k$: violated, with a shortest counterexample of $k$ steps.
+Ov = NoOverlap, Lo = NoLoss, Ki = NoKill, La = BoundedLateness ($L=P$), Fr = Freshness.}\label{tab:matrix}
+\scriptsize\setlength{\tabcolsep}{2.6pt}
+\input{tab_matrix}
+\end{table*}
+
+Table~\ref{tab:matrix} shows all verdicts. \NViolMain{} of the \NRunsMain{} runs report a
+violation; the longest shortest counterexample has \MaxCex{} steps. The full state graphs
+have up to \MaxStatesMain{} distinct states (\TotStatesMain{} in total over the
+\NFullGraph{} configuration--environment pairs). The main findings are:
+
+\textbf{F1. Under outages, no product configuration satisfies all five properties.}
+Each configuration gives up a different property. Configurations with catch-up rule
+\emph{None} or \emph{Latest} lose runs; \emph{All} with a queue keeps every run but starts
+runs late and, served oldest first, violates Freshness; \emph{Allow} overlaps runs
+during catch-up; \emph{Replace} terminates active runs.
+
+\textbf{F2. Long jobs alone are enough to break guarantees.} With long jobs and no
+outage (E1), every configuration whose overlap rule is Skip or BufOne drops nominal times:
+Kubernetes \texttt{Forbid} keeps only the newest waiting time, Temporal \texttt{BufferOne}
+keeps the oldest one and drops newer ones. Queue-all configurations lose nothing but build
+a backlog, so they violate BoundedLateness and Freshness without any outage.
+
+\textbf{F3. Equal-looking policies differ in which run survives.} Fig.~\ref{fig:timeline}
+shows one outage covering two nominal times. Kubernetes \texttt{Forbid} and systemd with
+\texttt{Persistent=true} start the newer missed run late and drop the older one; Temporal
+\texttt{Skip} starts the older one and drops the newer one, violating Freshness; cron and
+APScheduler defaults drop both; Temporal \texttt{BufferOne} and Airflow with catch-up run
+both, late.
+
+\textbf{F4. A combination no product offers is attainable.} The hypothetical
+newest-first backfill satisfies NoOverlap, NoLoss, NoKill and Freshness in every
+environment; it violates only BoundedLateness, which Proposition~\ref{prop:imposs} shows
+cannot be avoided together with NoLoss.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{timeline}
+\caption{One outage (ticks 2--4) covering nominal times $t_2$ and $t_4$, all jobs one tick
+long, computed with the validated model. The configurations differ in which runs survive
+and when they start.}\label{fig:timeline}
+\end{figure}
+
+\subsection{RQ3: does the model match the real code?}\label{sec:rq3}
+
+\begin{table}[t]
+\caption{Conformance results. ``Wrong models'': number of traces on which deliberately
+wrong parameter choices disagree with the real code (range over the variants tried).}\label{tab:conf}
+\footnotesize
+\begin{tabular}{@{}lp{2.5cm}rrr@{}}
+\toprule
+Check & Configurations & Cases/traces & Mismatches & Wrong models\\
+\midrule
+Mirror vs.\ TLC (state graph) & all, main bounds & \NFullGraph{} & 0 & ---\\
+Mirror vs.\ TLC (state graph) & all, small bounds & \NFullGraphSmall{} & 0 & ---\\
+APScheduler \APSVersion{} & default; no grace & 2$\times$\APSTraces{} & 0 & \APSMutMin--\APSMutMax\\
+Temporal \texttt{ProcessBuffer} & 5 overlap policies & \TempTraces{} & 0 & \TempWrongMin--\TempWrongMax\\
+Airflow \AFVersion{} timetables & cron, delta; catchup on/off & 4$\times$\AFTraces{} & 0 & \AFWrong{} each\\
+Simulator vs.\ mirror & all configurations & \SimEquiv{} & 0 & ---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:conf} summarises the conformance checks. The executable mirror reproduces
+TLC's state graph exactly in every case. On all enumerated traces, the mirror agrees
+with unmodified APScheduler, with Temporal's buffer-resolution code under all five overlap
+policies, and with the catch-up behaviour of both Airflow timetable types. The comparison
+is discriminating: every wrong variant tried disagrees with the real code on
+\APSMutMin--\APSMutMax{} traces for APScheduler and \TempWrongMin--\TempWrongMax{} for
+Temporal. One exception is instructive: with APScheduler's 1-second grace period, the
+catch-up and overlap rules are \emph{indistinguishable} from wrong ones on these traces,
+because any late start is dropped by the deadline anyway; changing the deadline is
+detected. Similarly, Temporal \texttt{TerminateOther} behaves identically under catch-up
+rule \emph{All} and \emph{Latest}, since it always starts the newest entry.
+
+\subsection{RQ4: practical consequences}\label{sec:rq4}
+
+\begin{table*}[t]
+\caption{Monte-Carlo results (\SimSeeds{} seeds $\times$ \SimDays{} days, hourly job). Lost: runs dropped or
+terminated, \% of nominal runs; delay: mean start delay in minutes; max: largest start
+delay observed (minutes).}\label{tab:sim}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\input{tab_sim}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{tradeoff}
+\caption{Runs lost versus mean start delay per configuration (log scales with a linear
+region near zero). Each marker is one configuration, averaged over \SimSeeds{} seeds.}\label{fig:tradeoff}
+\end{figure*}
+
+Table~\ref{tab:sim} and Fig.~\ref{fig:tradeoff} report the simulation. In the healthy
+scenario S1 all configurations behave acceptably (at most \OneMaxLoss\% of runs lost).
+Differences appear as soon as conditions degrade.
+
+\textbf{F5. Overload is more damaging than outages for skip-based policies.} With an
+overloaded job (S3), systemd timers, APScheduler defaults and Temporal \texttt{Skip} lose
+\ThreeSystemdLoss\%, \ThreeApsLoss\% and \ThreeTempSkipLoss\% of runs. Kubernetes
+\texttt{Forbid} loses \ThreeForbidLoss\% because it defers the newest waiting time
+instead of dropping it, but adding a 10-minute starting deadline raises the loss to
+\ThreeForbidDeadlineLoss\%. \texttt{Replace} policies lose almost nothing to dropping but
+terminate \ThreeReplaceKill\% of runs before they finish.
+
+\textbf{F6. Completeness has a price in delay and overlap.} Queue-all configurations
+(Airflow with \texttt{max\_active\_runs=1}, Temporal \texttt{BufferAll}) lose no run but
+start runs \ThreeBufAllDelay{} minutes late on average in S3, up to \ThreeBufAllMax{}
+minutes. Configurations that allow overlap lose almost nothing either (at most
+0.05\% in S3) but run up to \ThreeAllowConc{} instances in parallel. After outages (S2), Airflow with catch-up and
+the default limit starts up to \TwoAirflowConc{} runs at once.
+
+\textbf{F7. Stale processing is real.} In S2, Temporal \texttt{Skip} performs
+\TwoTempSkipStale{} stale starts per month on average and still loses \TwoTempSkipLoss\%
+of runs; queue-all configurations perform \TwoBufAllStale{} stale starts. The
+newest-first backfill keeps NoLoss without stale starts and has a mean delay similar to
+the queue-all policies (\ThreeLifoDelay{} minutes in S3), but its delay distribution is
+very different: under sustained overload the oldest waiting runs are postponed again and
+again, and the largest delay reaches \ThreeLifoMax{} minutes against \ThreeBufAllMax{}
+for oldest-first queues. Freshness is bought with possible starvation of old runs, so in
+practice such a policy needs an additional age limit or a periodic oldest-first pass.
+
+%=====================================================================
+\section{Discussion}\label{sec:discussion}
+\authornote{DRAFT DISCUSSION --- to be rewritten by the author in his own words before submission}
+
+\paragraph{A decision guide.}
+Table~\ref{tab:guide} condenses the results into advice. The first question is whether a
+missed run must be executed at all. Jobs whose effect is idempotent and refers to
+``now'' (refreshing a cache, renewing a certificate) are well served by a
+\emph{Latest}-style rule with overlap forbidden: Kubernetes \texttt{Forbid} without a short
+deadline, systemd with \texttt{Persistent=true}, or APScheduler with a realistic grace
+period. Jobs that process a time slice (a day's partition, an hourly export) need every
+nominal time: Airflow with \texttt{catchup=True} or Temporal \texttt{BufferAll}, with the
+explicit knowledge that runs will be late and served oldest first. Where freshness
+matters as well, none of the six schedulers offers newest-first backfill; it can be
+approximated by triggering the newest run first and backfilling the rest separately,
+keeping in mind the starvation risk shown in Sect.~\ref{sec:rq4}.
+
+\begin{table}[t]
+\caption{Decision guide derived from Tables~\ref{tab:matrix} and~\ref{tab:sim}.}\label{tab:guide}
+\footnotesize
+\begin{tabular}{@{}p{3.6cm}p{7.4cm}@{}}
+\toprule
+Requirement & Suitable configurations (and the price)\\
+\midrule
+Every nominal time must run & Airflow \texttt{catchup=True}; Temporal \texttt{BufferAll} (late, oldest first); \texttt{Allow} variants (parallel runs)\\
+Never two runs at once & systemd; K8s \texttt{Forbid}; APScheduler \texttt{max\_instances=1}; Temporal \texttt{Skip}/\texttt{BufferOne}/\texttt{BufferAll} (some lose runs)\\
+Newest data first after an outage & K8s \texttt{Forbid}/\texttt{Allow}, systemd \texttt{Persistent=true}, Airflow \texttt{catchup=False} (older runs lost); avoid Temporal \texttt{Skip}\\
+A run must never be killed & anything except \texttt{Replace}/\texttt{TerminateOther}\\
+Short starting deadline & expect loss after every outage longer than the deadline (APScheduler default: 1\,s)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Silent defaults.} Several defaults are risky without being wrong. APScheduler's
+one-second grace period drops every run that cannot start within a second; Temporal's
+default \texttt{Skip} processes the oldest missed slot after an outage; Airflow~3 disables
+catch-up by default. These choices are documented, but their consequences only become
+visible when configurations are compared on the same scenarios, which is what the model
+makes possible.
+
+\paragraph{For documentation and tool builders.} The three-parameter vocabulary
+(catch-up rule, overlap rule, deadline) is enough to describe all studied configurations
+and could be used in documentation to make behaviour comparable. A scheduler could also
+offer the newest-first backfill policy, which achieves a combination of guarantees that
+users currently cannot configure, provided it is combined with an age limit to avoid
+starvation (Sect.~\ref{sec:rq4}).
+
+%=====================================================================
+\section{Threats to validity}\label{sec:threats}
+
+\paragraph{Construct validity.} The model abstracts time into ticks and represents a
+scheduler as processing all due times at once when it runs. Real schedulers poll at
+intervals and may take several loops to catch up; this can change exact start ticks but
+not which runs are lost in our scenarios, and for APScheduler, Temporal and Airflow the
+trace conformance supports the abstraction. Retries of failed runs, time-zone and
+daylight-saving transitions, and clock skew are not modelled.
+
+\paragraph{Internal validity.} The semantics of Kubernetes, systemd and cron were derived
+by reading code and documentation and were not executed; the Kubernetes CronJob
+controller depends on many cluster libraries that we could not build in our environment.
+The Temporal harness re-declares one enumeration type and re-implements the loop around
+the unmodified \texttt{ProcessBuffer}; the loop was written to follow
+\texttt{workflow.go}, but it is not the original code. The Airflow check covers the
+catch-up rule only. To reduce the risk of errors in our own code, the mirror is checked
+against TLC, the simulator against the mirror, and every conformance check against
+deliberately wrong models.
+
+\paragraph{External validity.} The bounds are small (at most six nominal times in TLC).
+Violations found at small bounds are real; properties that hold were not proven for
+unbounded horizons, although the model has no counters that grow with the horizon other
+than time itself. The Monte-Carlo scenarios use assumed distributions; the absolute
+numbers depend on them, while the ordering of configurations is consistent across
+scenarios. Results refer to the source versions retrieved on 20~December 2026.
+
+%=====================================================================
+\section{Conclusion}\label{sec:concl}
+
+Missed runs and overlapping runs are handled very differently by today's schedulers, and
+the differences are not visible from configuration names alone. We expressed
+\NConfigs{} configurations of six schedulers as instances of one TLA$^+$ model, checked
+five properties in three environments, and validated the model against the real code of
+APScheduler, Temporal and Airflow. Under outages no configuration satisfies all
+properties; the choice is between losing runs, running them late, running them stale,
+running them in parallel or killing them. The results give practitioners a basis for
+choosing a configuration deliberately, and they point to a newest-first backfill policy
+that existing schedulers could add. Future work includes executing the Kubernetes
+controller code in a conformance harness, modelling retries and time-zone transitions,
+and checking unbounded horizons with a theorem prover.
+
+%=====================================================================
+\backmatter
+
+\section*{Declarations}
+\subsection*{Funding}
+No funding was received for this work.
+\subsection*{Competing interests}
+The author is also employed as a systems engineer at a private software company. This
+work was carried out independently; it uses only public documentation and open-source
+software and received no support, data or code from that employer. The author declares no
+other competing interests.
+\subsection*{Ethics approval and consent}
+Not applicable.
+\subsection*{Data, materials and code availability}
+The TLA$^+$ specification, the executable model, the conformance harnesses, the simulation
+and analysis scripts, the raw result files and the retrieved source files with their
+hashes are available at \authornote{Zenodo DOI and GitHub URL to be added} (MIT licence).
+\subsection*{Use of AI tools}
+\authornote{TO BE FINALISED BY THE AUTHOR after his own contributions and reproduction}
+Claude (Anthropic) was used as an AI-assisted research tool during the development of
+this work. Its assistance included extracting scheduler semantics from source code and
+documentation, developing the TLA$^+$ specification and the Python and Go code, executing
+and analysing experiments, assisting with literature searches and reference
+verification, and drafting and improving the clarity and language of the manuscript.
+The research problem and overall research direction were set by the author. All
+AI-assisted outputs were critically reviewed and verified before inclusion. The author
+takes full responsibility for the accuracy, integrity and final content of this
+manuscript. No AI system is listed as an author or is considered an author of this work.
+\subsection*{Author contribution}
+\authornote{TO BE FINALISED BY THE AUTHOR}
+Tahir Husen Najir Mansuri conceived the research problem, set the overall research
+direction, directed the study and approved the final manuscript.
+
+\bibliography{refs}
+
+\end{document}

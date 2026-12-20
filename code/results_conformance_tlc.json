@@ -1,0 +1,383 @@
+{
+ "all_match": true,
+ "rows": [
+  {
+   "config": "cron",
+   "env": "long_jobs",
+   "tlc": 19,
+   "python": 19,
+   "match": true
+  },
+  {
+   "config": "cron",
+   "env": "outage",
+   "tlc": 177,
+   "python": 177,
+   "match": true
+  },
+  {
+   "config": "cron",
+   "env": "both",
+   "tlc": 274,
+   "python": 274,
+   "match": true
+  },
+  {
+   "config": "systemd",
+   "env": "long_jobs",
+   "tlc": 29,
+   "python": 29,
+   "match": true
+  },
+  {
+   "config": "systemd",
+   "env": "outage",
+   "tlc": 177,
+   "python": 177,
+   "match": true
+  },
+  {
+   "config": "systemd",
+   "env": "both",
+   "tlc": 310,
+   "python": 310,
+   "match": true
+  },
+  {
+   "config": "systemd_persist",
+   "env": "long_jobs",
+   "tlc": 29,
+   "python": 29,
+   "match": true
+  },
+  {
+   "config": "systemd_persist",
+   "env": "outage",
+   "tlc": 231,
+   "python": 231,
+   "match": true
+  },
+  {
+   "config": "systemd_persist",
+   "env": "both",
+   "tlc": 438,
+   "python": 438,
+   "match": true
+  },
+  {
+   "config": "k8s_allow",
+   "env": "long_jobs",
+   "tlc": 19,
+   "python": 19,
+   "match": true
+  },
+  {
+   "config": "k8s_allow",
+   "env": "outage",
+   "tlc": 249,
+   "python": 249,
+   "match": true
+  },
+  {
+   "config": "k8s_allow",
+   "env": "both",
+   "tlc": 445,
+   "python": 445,
+   "match": true
+  },
+  {
+   "config": "k8s_forbid",
+   "env": "long_jobs",
+   "tlc": 43,
+   "python": 43,
+   "match": true
+  },
+  {
+   "config": "k8s_forbid",
+   "env": "outage",
+   "tlc": 227,
+   "python": 227,
+   "match": true
+  },
+  {
+   "config": "k8s_forbid",
+   "env": "both",
+   "tlc": 508,
+   "python": 508,
+   "match": true
+  },
+  {
+   "config": "k8s_forbid_deadline",
+   "env": "long_jobs",
+   "tlc": 43,
+   "python": 43,
+   "match": true
+  },
+  {
+   "config": "k8s_forbid_deadline",
+   "env": "outage",
+   "tlc": 227,
+   "python": 227,
+   "match": true
+  },
+  {
+   "config": "k8s_forbid_deadline",
+   "env": "both",
+   "tlc": 508,
+   "python": 508,
+   "match": true
+  },
+  {
+   "config": "k8s_replace",
+   "env": "long_jobs",
+   "tlc": 31,
+   "python": 31,
+   "match": true
+  },
+  {
+   "config": "k8s_replace",
+   "env": "outage",
+   "tlc": 231,
+   "python": 231,
+   "match": true
+  },
+  {
+   "config": "k8s_replace",
+   "env": "both",
+   "tlc": 588,
+   "python": 588,
+   "match": true
+  },
+  {
+   "config": "aps_default",
+   "env": "long_jobs",
+   "tlc": 29,
+   "python": 29,
+   "match": true
+  },
+  {
+   "config": "aps_default",
+   "env": "outage",
+   "tlc": 177,
+   "python": 177,
+   "match": true
+  },
+  {
+   "config": "aps_default",
+   "env": "both",
+   "tlc": 310,
+   "python": 310,
+   "match": true
+  },
+  {
+   "config": "aps_nograce",
+   "env": "long_jobs",
+   "tlc": 29,
+   "python": 29,
+   "match": true
+  },
+  {
+   "config": "aps_nograce",
+   "env": "outage",
+   "tlc": 231,
+   "python": 231,
+   "match": true
+  },
+  {
+   "config": "aps_nograce",
+   "env": "both",
+   "tlc": 438,
+   "python": 438,
+   "match": true
+  },
+  {
+   "config": "airflow_catchup_mar1",
+   "env": "long_jobs",
+   "tlc": 43,
+   "python": 43,
+   "match": true
+  },
+  {
+   "config": "airflow_catchup_mar1",
+   "env": "outage",
+   "tlc": 227,
+   "python": 227,
+   "match": true
+  },
+  {
+   "config": "airflow_catchup_mar1",
+   "env": "both",
+   "tlc": 508,
+   "python": 508,
+   "match": true
+  },
+  {
+   "config": "airflow_catchup",
+   "env": "long_jobs",
+   "tlc": 19,
+   "python": 19,
+   "match": true
+  },
+  {
+   "config": "airflow_catchup",
+   "env": "outage",
+   "tlc": 267,
+   "python": 267,
+   "match": true
+  },
+  {
+   "config": "airflow_catchup",
+   "env": "both",
+   "tlc": 499,
+   "python": 499,
+   "match": true
+  },
+  {
+   "config": "airflow_nocatchup",
+   "env": "long_jobs",
+   "tlc": 19,
+   "python": 19,
+   "match": true
+  },
+  {
+   "config": "airflow_nocatchup",
+   "env": "outage",
+   "tlc": 249,
+   "python": 249,
+   "match": true
+  },
+  {
+   "config": "airflow_nocatchup",
+   "env": "both",
+   "tlc": 445,
+   "python": 445,
+   "match": true
+  },
+  {
+   "config": "temporal_skip",
+   "env": "long_jobs",
+   "tlc": 29,
+   "python": 29,
+   "match": true
+  },
+  {
+   "config": "temporal_skip",
+   "env": "outage",
+   "tlc": 236,
+   "python": 236,
+   "match": true
+  },
+  {
+   "config": "temporal_skip",
+   "env": "both",
+   "tlc": 467,
+   "python": 467,
+   "match": true
+  },
+  {
+   "config": "temporal_bufone",
+   "env": "long_jobs",
+   "tlc": 43,
+   "python": 43,
+   "match": true
+  },
+  {
+   "config": "temporal_bufone",
+   "env": "outage",
+   "tlc": 227,
+   "python": 227,
+   "match": true
+  },
+  {
+   "config": "temporal_bufone",
+   "env": "both",
+   "tlc": 520,
+   "python": 520,
+   "match": true
+  },
+  {
+   "config": "temporal_bufall",
+   "env": "long_jobs",
+   "tlc": 43,
+   "python": 43,
+   "match": true
+  },
+  {
+   "config": "temporal_bufall",
+   "env": "outage",
+   "tlc": 227,
+   "python": 227,
+   "match": true
+  },
+  {
+   "config": "temporal_bufall",
+   "env": "both",
+   "tlc": 508,
+   "python": 508,
+   "match": true
+  },
+  {
+   "config": "temporal_terminate",
+   "env": "long_jobs",
+   "tlc": 31,
+   "python": 31,
+   "match": true
+  },
+  {
+   "config": "temporal_terminate",
+   "env": "outage",
+   "tlc": 231,
+   "python": 231,
+   "match": true
+  },
+  {
+   "config": "temporal_terminate",
+   "env": "both",
+   "tlc": 588,
+   "python": 588,
+   "match": true
+  },
+  {
+   "config": "temporal_allowall",
+   "env": "long_jobs",
+   "tlc": 19,
+   "python": 19,
+   "match": true
+  },
+  {
+   "config": "temporal_allowall",
+   "env": "outage",
+   "tlc": 267,
+   "python": 267,
+   "match": true
+  },
+  {
+   "config": "temporal_allowall",
+   "env": "both",
+   "tlc": 499,
+   "python": 499,
+   "match": true
+  },
+  {
+   "config": "lifo_backfill",
+   "env": "long_jobs",
+   "tlc": 43,
+   "python": 43,
+   "match": true
+  },
+  {
+   "config": "lifo_backfill",
+   "env": "outage",
+   "tlc": 227,
+   "python": 227,
+   "match": true
+  },
+  {
+   "config": "lifo_backfill",
+   "env": "both",
+   "tlc": 508,
+   "python": 508,
+   "match": true
+  }
+ ]
+}

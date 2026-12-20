@@ -1,0 +1,42 @@
+{
+ "airflow_version": "3.4.1",
+ "rows": [
+  {
+   "timetable": "cron '0 */2 * * *'",
+   "catchup": true,
+   "model_catch": "All",
+   "traces": 93,
+   "mismatches": 0,
+   "wrong_model_mismatches": 20,
+   "first_mismatch": null
+  },
+  {
+   "timetable": "cron '0 */2 * * *'",
+   "catchup": false,
+   "model_catch": "Latest",
+   "traces": 93,
+   "mismatches": 0,
+   "wrong_model_mismatches": 20,
+   "first_mismatch": null
+  },
+  {
+   "timetable": "delta 2h",
+   "catchup": true,
+   "model_catch": "All",
+   "traces": 93,
+   "mismatches": 0,
+   "wrong_model_mismatches": 20,
+   "first_mismatch": null
+  },
+  {
+   "timetable": "delta 2h",
+   "catchup": false,
+   "model_catch": "Latest",
+   "traces": 93,
+   "mismatches": 0,
+   "wrong_model_mismatches": 20,
+   "first_mismatch": null
+  }
+ ],
+ "all_match": true
+}

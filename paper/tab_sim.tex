@@ -1,0 +1,27 @@
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{S1 healthy} & \multicolumn{3}{c}{S2 unstable} & \multicolumn{3}{c}{S3 overloaded job}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Configuration & lost\,\% & delay & max & lost\,\% & delay & max & lost\,\% & delay & max\\
+\midrule
+cron & 0.05 & 0.00 & 0 & 1.37 & 0.00 & 0 & 0.05 & 0.00 & 0\\
+systemd & 0.11 & 0.00 & 0 & 1.43 & 0.00 & 0 & 25.2 & 0.00 & 0\\
+systemd Persistent & 0.07 & 0.01 & 35 & 0.78 & 0.18 & 55 & 25.1 & 0.01 & 35\\
+K8s Allow & 0.00 & 0.01 & 35 & 0.67 & 0.18 & 55 & 0.00 & 0.01 & 35\\
+K8s Forbid & 0.00 & 0.01 & 35 & 0.67 & 0.19 & 55 & 6.92 & 9.86 & 55\\
+K8s Forbid+deadline & 0.04 & 0.01 & 10 & 1.21 & 0.02 & 10 & 19.1 & 0.82 & 10\\
+K8s Replace & 0.07 & 0.01 & 35 & 0.78 & 0.15 & 55 & 30.0 & 0.01 & 25\\
+APScheduler default & 0.11 & 0.00 & 0 & 1.43 & 0.00 & 0 & 25.2 & 0.00 & 0\\
+APScheduler no-grace & 0.07 & 0.01 & 35 & 0.78 & 0.18 & 55 & 25.1 & 0.01 & 35\\
+Airflow catchup, mar=1 & 0.00 & 0.02 & 60 & 0.00 & 1.52 & 485 & 0.00 & 63.7 & 735\\
+Airflow catchup, mar=16 & 0.00 & 0.01 & 60 & 0.00 & 1.26 & 485 & 0.00 & 0.01 & 60\\
+Airflow no-catchup & 0.00 & 0.01 & 35 & 0.67 & 0.18 & 55 & 0.00 & 0.01 & 35\\
+Temporal Skip & 0.07 & 0.01 & 60 & 0.80 & 0.58 & 485 & 25.1 & 0.01 & 60\\
+Temporal BufferOne & 0.00 & 0.02 & 60 & 0.42 & 0.93 & 485 & 6.38 & 15.5 & 315\\
+Temporal BufferAll & 0.00 & 0.02 & 60 & 0.00 & 1.52 & 485 & 0.00 & 63.7 & 735\\
+Temporal TerminateOther & 0.07 & 0.01 & 35 & 0.78 & 0.15 & 55 & 30.0 & 0.01 & 25\\
+Temporal AllowAll & 0.00 & 0.01 & 60 & 0.00 & 1.26 & 485 & 0.00 & 0.01 & 60\\
+\midrule
+\emph{Newest-first backfill (hyp.)} & 0.00 & 0.02 & 70 & 0.00 & 1.52 & 670 & 0.00 & 63.1 & 12650\\
+\bottomrule
+\end{tabular}

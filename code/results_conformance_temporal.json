@@ -1,0 +1,42 @@
+{
+ "all_match": true,
+ "per_policy": {
+  "BufferAll": {
+   "traces": 7533,
+   "mismatches": 0,
+   "wrong_model_mismatches": 4194,
+   "wrong_catch_latest_mismatches": 1566
+  },
+  "TerminateOther": {
+   "traces": 7533,
+   "mismatches": 0,
+   "wrong_model_mismatches": 5763,
+   "wrong_catch_latest_mismatches": 0
+  },
+  "AllowAll": {
+   "traces": 7533,
+   "mismatches": 0,
+   "wrong_model_mismatches": 5763,
+   "wrong_catch_latest_mismatches": 1620
+  },
+  "Skip": {
+   "traces": 7533,
+   "mismatches": 0,
+   "wrong_model_mismatches": 3087,
+   "wrong_catch_latest_mismatches": 1620
+  },
+  "BufferOne": {
+   "traces": 7533,
+   "mismatches": 0,
+   "wrong_model_mismatches": 3510,
+   "wrong_catch_latest_mismatches": 1566
+  }
+ },
+ "wrong_overlap_map": {
+  "Skip": "BufOneLatest",
+  "BufferOne": "BufOneLatest",
+  "BufferAll": "Skip",
+  "TerminateOther": "Skip",
+  "AllowAll": "BufAll"
+ }
+}

@@ -1,0 +1,27 @@
+\begin{tabular}{lccccccccccccccc}
+\toprule
+ & \multicolumn{5}{c}{E1 long jobs} & \multicolumn{5}{c}{E2 outages} & \multicolumn{5}{c}{E3 both}\\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}\cmidrule(lr){12-16}
+Configuration & Ov & Lo & Ki & La & Fr & Ov & Lo & Ki & La & Fr & Ov & Lo & Ki & La & Fr\\
+\midrule
+cron & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 4} & \cmark & \cmark & \cmark & \xmark{\tiny 6} & \xmark{\tiny 4} & \cmark & \cmark & \cmark\\
+systemd & \cmark & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 4} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 4} & \cmark & \cmark & \cmark\\
+systemd Persistent & \cmark & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 6} & \cmark & \cmark & \cmark\\
+K8s Allow & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 6} & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \xmark{\tiny 6} & \xmark{\tiny 6} & \cmark & \cmark & \cmark\\
+K8s Forbid & \cmark & \xmark{\tiny 10} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 6} & \cmark & \cmark & \cmark\\
+K8s Forbid+deadline & \cmark & \xmark{\tiny 8} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 5} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 5} & \cmark & \cmark & \cmark\\
+K8s Replace & \cmark & \cmark & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \xmark{\tiny 6} & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \xmark{\tiny 6} & \xmark{\tiny 6} & \cmark & \cmark\\
+APScheduler default & \cmark & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 4} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 4} & \cmark & \cmark & \cmark\\
+APScheduler no-grace & \cmark & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 6} & \cmark & \cmark & \cmark\\
+Airflow catchup, mar=1 & \cmark & \cmark & \cmark & \xmark{\tiny 15} & \xmark{\tiny 10} & \cmark & \cmark & \cmark & \xmark{\tiny 7} & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \xmark{\tiny 7} & \xmark{\tiny 6}\\
+Airflow catchup, mar=16 & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 6} & \cmark & \cmark & \xmark{\tiny 7} & \cmark & \xmark{\tiny 6} & \cmark & \cmark & \xmark{\tiny 7} & \cmark\\
+Airflow no-catchup & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 6} & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \xmark{\tiny 6} & \xmark{\tiny 6} & \cmark & \cmark & \cmark\\
+Temporal Skip & \cmark & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 6} & \cmark & \xmark{\tiny 7} & \xmark{\tiny 6} & \cmark & \xmark{\tiny 6} & \cmark & \xmark{\tiny 7} & \xmark{\tiny 6}\\
+Temporal BufferOne & \cmark & \xmark{\tiny 13} & \cmark & \xmark{\tiny 15} & \xmark{\tiny 10} & \cmark & \xmark{\tiny 9} & \cmark & \xmark{\tiny 7} & \xmark{\tiny 6} & \cmark & \xmark{\tiny 9} & \cmark & \xmark{\tiny 7} & \xmark{\tiny 6}\\
+Temporal BufferAll & \cmark & \cmark & \cmark & \xmark{\tiny 15} & \xmark{\tiny 10} & \cmark & \cmark & \cmark & \xmark{\tiny 7} & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \xmark{\tiny 7} & \xmark{\tiny 6}\\
+Temporal TerminateOther & \cmark & \cmark & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \xmark{\tiny 6} & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \xmark{\tiny 6} & \xmark{\tiny 6} & \cmark & \cmark\\
+Temporal AllowAll & \xmark{\tiny 6} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 6} & \cmark & \cmark & \xmark{\tiny 7} & \cmark & \xmark{\tiny 6} & \cmark & \cmark & \xmark{\tiny 7} & \cmark\\
+\midrule
+\emph{Newest-first backfill (hyp.)} & \cmark & \cmark & \cmark & \xmark{\tiny 13} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 9} & \cmark & \cmark & \cmark & \cmark & \xmark{\tiny 9} & \cmark\\
+\bottomrule
+\end{tabular}

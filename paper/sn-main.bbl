@@ -1,0 +1,540 @@
+%% BioMed_Central_Bib_Style_v1.01
+
+\begin{thebibliography}{31}
+% BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
+\ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
+\ifx \binits  \undefined \def \binits#1{#1}\fi
+\ifx \bauthor  \undefined \def \bauthor#1{#1}\fi
+\ifx \batitle  \undefined \def \batitle#1{#1}\fi
+\ifx \bjtitle  \undefined \def \bjtitle#1{#1}\fi
+\ifx \bvolume  \undefined \def \bvolume#1{\textbf{#1}}\fi
+\ifx \byear  \undefined \def \byear#1{#1}\fi
+\ifx \bissue  \undefined \def \bissue#1{#1}\fi
+\ifx \bfpage  \undefined \def \bfpage#1{#1}\fi
+\ifx \blpage  \undefined \def \blpage #1{#1}\fi
+\ifx \burl  \undefined \def \burl#1{\textsf{#1}}\fi
+\ifx \doiurl  \undefined \def \doiurl#1{\url{https://doi.org/#1}}\fi
+\ifx \betal  \undefined \def \betal{\textit{et al.}}\fi
+\ifx \binstitute  \undefined \def \binstitute#1{#1}\fi
+\ifx \binstitutionaled  \undefined \def \binstitutionaled#1{#1}\fi
+\ifx \bctitle  \undefined \def \bctitle#1{#1}\fi
+\ifx \beditor  \undefined \def \beditor#1{#1}\fi
+\ifx \bpublisher  \undefined \def \bpublisher#1{#1}\fi
+\ifx \bbtitle  \undefined \def \bbtitle#1{#1}\fi
+\ifx \bedition  \undefined \def \bedition#1{#1}\fi
+\ifx \bseriesno  \undefined \def \bseriesno#1{#1}\fi
+\ifx \blocation  \undefined \def \blocation#1{#1}\fi
+\ifx \bsertitle  \undefined \def \bsertitle#1{#1}\fi
+\ifx \bsnm \undefined \def \bsnm#1{#1}\fi
+\ifx \bsuffix \undefined \def \bsuffix#1{#1}\fi
+\ifx \bparticle \undefined \def \bparticle#1{#1}\fi
+\ifx \barticle \undefined \def \barticle#1{#1}\fi
+\bibcommenthead
+\ifx \bconfdate \undefined \def \bconfdate #1{#1}\fi
+\ifx \botherref \undefined \def \botherref #1{#1}\fi
+\ifx \url \undefined \def \url#1{\textsf{#1}}\fi
+\ifx \bchapter \undefined \def \bchapter#1{#1}\fi
+\ifx \bbook \undefined \def \bbook#1{#1}\fi
+\ifx \bcomment \undefined \def \bcomment#1{#1}\fi
+\ifx \oauthor \undefined \def \oauthor#1{#1}\fi
+\ifx \citeauthoryear \undefined \def \citeauthoryear#1{#1}\fi
+\ifx \endbibitem  \undefined \def \endbibitem {}\fi
+\ifx \bconflocation  \undefined \def \bconflocation#1{#1}\fi
+\ifx \arxivurl  \undefined \def \arxivurl#1{\textsf{#1}}\fi
+\csname PreBibitemsHook\endcsname
+
+%%% 1
+\bibitem[\protect\citeauthoryear{Gunawi et~al.}{2014}]{gunawi2014}
+\begin{bchapter}
+\bauthor{\bsnm{Gunawi}, \binits{H.S.}},
+\bauthor{\bsnm{Hao}, \binits{M.}},
+\bauthor{\bsnm{Leesatapornwongsa}, \binits{T.}},
+\bauthor{\bsnm{Patana-anake}, \binits{T.}},
+\bauthor{\bsnm{Do}, \binits{T.}},
+\bauthor{\bsnm{Adityatama}, \binits{J.}},
+\bauthor{\bsnm{Eliazar}, \binits{K.J.}},
+\bauthor{\bsnm{Laksono}, \binits{A.}},
+\bauthor{\bsnm{Lukman}, \binits{J.F.}},
+\bauthor{\bsnm{Martin}, \binits{V.}},
+\bauthor{\bsnm{Satria}, \binits{A.D.}}:
+\bctitle{What bugs live in the cloud? {A} study of 3000+ issues in cloud
+  systems}.
+In: \bbtitle{Proceedings of the ACM Symposium on Cloud Computing (SoCC '14)},
+pp. \bfpage{1}--\blpage{14}.
+\bpublisher{ACM},
+\blocation{Seattle, WA}
+(\byear{2014}).
+\doiurl{10.1145/2670979.2670986}
+\end{bchapter}
+\endbibitem
+
+%%% 2
+\bibitem[\protect\citeauthoryear{Gunawi et~al.}{2016}]{gunawi2016}
+\begin{bchapter}
+\bauthor{\bsnm{Gunawi}, \binits{H.S.}},
+\bauthor{\bsnm{Hao}, \binits{M.}},
+\bauthor{\bsnm{Suminto}, \binits{R.O.}},
+\bauthor{\bsnm{Laksono}, \binits{A.}},
+\bauthor{\bsnm{Satria}, \binits{A.D.}},
+\bauthor{\bsnm{Adityatama}, \binits{J.}},
+\bauthor{\bsnm{Eliazar}, \binits{K.J.}}:
+\bctitle{Why does the cloud stop computing? {Lessons} from hundreds of service
+  outages}.
+In: \bbtitle{Proceedings of the Seventh ACM Symposium on Cloud Computing (SoCC
+  '16)}.
+\bpublisher{ACM},
+\blocation{Santa Clara, CA}
+(\byear{2016}).
+\doiurl{10.1145/2987550.2987583}
+\end{bchapter}
+\endbibitem
+
+%%% 3
+\bibitem[\protect\citeauthoryear{Liu and Layland}{1973}]{liu1973}
+\begin{barticle}
+\bauthor{\bsnm{Liu}, \binits{C.L.}},
+\bauthor{\bsnm{Layland}, \binits{J.W.}}:
+\batitle{Scheduling algorithms for multiprogramming in a hard-real-time
+  environment}.
+\bjtitle{Journal of the ACM}
+\bvolume{20}(\bissue{1}),
+\bfpage{46}--\blpage{61}
+(\byear{1973})
+\doiurl{10.1145/321738.321743}
+\end{barticle}
+\endbibitem
+
+%%% 4
+\bibitem[\protect\citeauthoryear{Koren and Shasha}{1995}]{koren1995}
+\begin{bchapter}
+\bauthor{\bsnm{Koren}, \binits{G.}},
+\bauthor{\bsnm{Shasha}, \binits{D.}}:
+\bctitle{Skip-over: Algorithms and complexity for overloaded systems that allow
+  skips}.
+In: \bbtitle{Proceedings of the 16th IEEE Real-Time Systems Symposium (RTSS)},
+pp. \bfpage{110}--\blpage{117}.
+\bpublisher{IEEE},
+\blocation{Pisa, Italy}
+(\byear{1995}).
+\doiurl{10.1109/REAL.1995.495201}
+\end{bchapter}
+\endbibitem
+
+%%% 5
+\bibitem[\protect\citeauthoryear{Hamdaoui and Ramanathan}{1995}]{hamdaoui1995}
+\begin{barticle}
+\bauthor{\bsnm{Hamdaoui}, \binits{M.}},
+\bauthor{\bsnm{Ramanathan}, \binits{P.}}:
+\batitle{A dynamic priority assignment technique for streams with $(m,k)$-firm
+  deadlines}.
+\bjtitle{IEEE Transactions on Computers}
+\bvolume{44}(\bissue{12}),
+\bfpage{1443}--\blpage{1451}
+(\byear{1995})
+\doiurl{10.1109/12.477249}
+\end{barticle}
+\endbibitem
+
+%%% 6
+\bibitem[\protect\citeauthoryear{Bernat et~al.}{2001}]{bernat2001}
+\begin{barticle}
+\bauthor{\bsnm{Bernat}, \binits{G.}},
+\bauthor{\bsnm{Burns}, \binits{A.}},
+\bauthor{\bsnm{Llamos{\'i}}, \binits{A.}}:
+\batitle{Weakly hard real-time systems}.
+\bjtitle{IEEE Transactions on Computers}
+\bvolume{50}(\bissue{4}),
+\bfpage{308}--\blpage{321}
+(\byear{2001})
+\doiurl{10.1109/12.919277}
+\end{barticle}
+\endbibitem
+
+%%% 7
+\bibitem[\protect\citeauthoryear{Verma et~al.}{2015}]{verma2015}
+\begin{bchapter}
+\bauthor{\bsnm{Verma}, \binits{A.}},
+\bauthor{\bsnm{Pedrosa}, \binits{L.}},
+\bauthor{\bsnm{Korupolu}, \binits{M.}},
+\bauthor{\bsnm{Oppenheimer}, \binits{D.}},
+\bauthor{\bsnm{Tune}, \binits{E.}},
+\bauthor{\bsnm{Wilkes}, \binits{J.}}:
+\bctitle{Large-scale cluster management at {Google} with {Borg}}.
+In: \bbtitle{Proceedings of the Tenth European Conference on Computer Systems
+  (EuroSys '15)}.
+\bpublisher{ACM},
+\blocation{Bordeaux, France}
+(\byear{2015}).
+\doiurl{10.1145/2741948.2741964}
+\end{bchapter}
+\endbibitem
+
+%%% 8
+\bibitem[\protect\citeauthoryear{Burns et~al.}{2016}]{burns2016}
+\begin{barticle}
+\bauthor{\bsnm{Burns}, \binits{B.}},
+\bauthor{\bsnm{Grant}, \binits{B.}},
+\bauthor{\bsnm{Oppenheimer}, \binits{D.}},
+\bauthor{\bsnm{Brewer}, \binits{E.}},
+\bauthor{\bsnm{Wilkes}, \binits{J.}}:
+\batitle{{Borg}, {Omega}, and {Kubernetes}}.
+\bjtitle{Communications of the ACM}
+\bvolume{59}(\bissue{5}),
+\bfpage{50}--\blpage{57}
+(\byear{2016})
+\doiurl{10.1145/2890784}
+\end{barticle}
+\endbibitem
+
+%%% 9
+\bibitem[\protect\citeauthoryear{Sun et~al.}{2022}]{sun2022sieve}
+\begin{bchapter}
+\bauthor{\bsnm{Sun}, \binits{X.}},
+\bauthor{\bsnm{Luo}, \binits{W.}},
+\bauthor{\bsnm{Gu}, \binits{J.T.}},
+\bauthor{\bsnm{Ganesan}, \binits{A.}},
+\bauthor{\bsnm{Alagappan}, \binits{R.}},
+\bauthor{\bsnm{Gasch}, \binits{M.}},
+\bauthor{\bsnm{Suresh}, \binits{L.}},
+\bauthor{\bsnm{Xu}, \binits{T.}}:
+\bctitle{Automatic reliability testing for cluster management controllers}.
+In: \bbtitle{16th USENIX Symposium on Operating Systems Design and
+  Implementation (OSDI 22)},
+pp. \bfpage{143}--\blpage{159}.
+\bpublisher{USENIX Association},
+\blocation{Carlsbad, CA}
+(\byear{2022})
+\end{bchapter}
+\endbibitem
+
+%%% 10
+\bibitem[\protect\citeauthoryear{Gu et~al.}{2023}]{gu2023acto}
+\begin{bchapter}
+\bauthor{\bsnm{Gu}, \binits{J.T.}},
+\bauthor{\bsnm{Sun}, \binits{X.}},
+\bauthor{\bsnm{Zhang}, \binits{W.}},
+\bauthor{\bsnm{Jiang}, \binits{Y.}},
+\bauthor{\bsnm{Wang}, \binits{C.}},
+\bauthor{\bsnm{Vaziri}, \binits{M.}},
+\bauthor{\bsnm{Legunsen}, \binits{O.}},
+\bauthor{\bsnm{Xu}, \binits{T.}}:
+\bctitle{Acto: Automatic end-to-end testing for operation correctness of cloud
+  system management}.
+In: \bbtitle{Proceedings of the 29th ACM Symposium on Operating Systems
+  Principles (SOSP '23)}.
+\bpublisher{ACM},
+\blocation{Koblenz, Germany}
+(\byear{2023}).
+\doiurl{10.1145/3600006.3613161}
+\end{bchapter}
+\endbibitem
+
+%%% 11
+\bibitem[\protect\citeauthoryear{Sun et~al.}{2024}]{sun2024anvil}
+\begin{bchapter}
+\bauthor{\bsnm{Sun}, \binits{X.}},
+\bauthor{\bsnm{Ma}, \binits{W.}},
+\bauthor{\bsnm{Gu}, \binits{J.T.}},
+\bauthor{\bsnm{Ma}, \binits{Z.}},
+\bauthor{\bsnm{Chajed}, \binits{T.}},
+\bauthor{\bsnm{Howell}, \binits{J.}},
+\bauthor{\bsnm{Lattuada}, \binits{A.}},
+\bauthor{\bsnm{Padon}, \binits{O.}},
+\bauthor{\bsnm{Suresh}, \binits{L.}},
+\bauthor{\bsnm{Szekeres}, \binits{A.}},
+\bauthor{\bsnm{Xu}, \binits{T.}}:
+\bctitle{Anvil: Verifying liveness of cluster management controllers}.
+In: \bbtitle{18th USENIX Symposium on Operating Systems Design and
+  Implementation (OSDI 24)},
+pp. \bfpage{649}--\blpage{666}.
+\bpublisher{USENIX Association},
+\blocation{Santa Clara, CA}
+(\byear{2024})
+\end{bchapter}
+\endbibitem
+
+%%% 12
+\bibitem[\protect\citeauthoryear{Liu et~al.}{2024}]{liu2024kivi}
+\begin{bchapter}
+\bauthor{\bsnm{Liu}, \binits{B.}},
+\bauthor{\bsnm{Lim}, \binits{G.}},
+\bauthor{\bsnm{Beckett}, \binits{R.}},
+\bauthor{\bsnm{Godfrey}, \binits{P.B.}}:
+\bctitle{Kivi: Verification for cluster management}.
+In: \bbtitle{2024 USENIX Annual Technical Conference (USENIX ATC 24)}.
+\bpublisher{USENIX Association},
+\blocation{Santa Clara, CA}
+(\byear{2024})
+\end{bchapter}
+\endbibitem
+
+%%% 13
+\bibitem[\protect\citeauthoryear{Sila{\c{s}} and
+  Cr{\u{a}}ciun}{2026}]{silas2026}
+\begin{botherref}
+\oauthor{\bsnm{Sila{\c{s}}}, \binits{I.}},
+\oauthor{\bsnm{Cr{\u{a}}ciun}, \binits{A.}}:
+Monitoring and Verification of Multitenant {Kubernetes} Clusters using {TLA}+
+  Trace Checking.
+arXiv preprint arXiv:2609.34881
+(2026)
+\end{botherref}
+\endbibitem
+
+%%% 14
+\bibitem[\protect\citeauthoryear{Lamport}{2002}]{lamport2002}
+\begin{bbook}
+\bauthor{\bsnm{Lamport}, \binits{L.}}:
+\bbtitle{Specifying Systems: The {TLA}+ Language and Tools for Hardware and
+  Software Engineers}.
+\bpublisher{Addison-Wesley},
+\blocation{Boston, MA}
+(\byear{2002})
+\end{bbook}
+\endbibitem
+
+%%% 15
+\bibitem[\protect\citeauthoryear{Yu et~al.}{1999}]{yu1999}
+\begin{bchapter}
+\bauthor{\bsnm{Yu}, \binits{Y.}},
+\bauthor{\bsnm{Manolios}, \binits{P.}},
+\bauthor{\bsnm{Lamport}, \binits{L.}}:
+\bctitle{Model checking {TLA}+ specifications}.
+In: \bbtitle{Correct Hardware Design and Verification Methods (CHARME 1999)}.
+\bsertitle{Lecture Notes in Computer Science},
+vol. \bseriesno{1703},
+pp. \bfpage{54}--\blpage{66}.
+\bpublisher{Springer},
+\blocation{Berlin, Heidelberg}
+(\byear{1999}).
+\doiurl{10.1007/3-540-48153-2_6}
+\end{bchapter}
+\endbibitem
+
+%%% 16
+\bibitem[\protect\citeauthoryear{Newcombe et~al.}{2015}]{newcombe2015}
+\begin{barticle}
+\bauthor{\bsnm{Newcombe}, \binits{C.}},
+\bauthor{\bsnm{Rath}, \binits{T.}},
+\bauthor{\bsnm{Zhang}, \binits{F.}},
+\bauthor{\bsnm{Munteanu}, \binits{B.}},
+\bauthor{\bsnm{Brooker}, \binits{M.}},
+\bauthor{\bsnm{Deardeuff}, \binits{M.}}:
+\batitle{How {Amazon Web Services} uses formal methods}.
+\bjtitle{Communications of the ACM}
+\bvolume{58}(\bissue{4}),
+\bfpage{66}--\blpage{73}
+(\byear{2015})
+\doiurl{10.1145/2699417}
+\end{barticle}
+\endbibitem
+
+%%% 17
+\bibitem[\protect\citeauthoryear{Konnov et~al.}{2022}]{konnov2022}
+\begin{bchapter}
+\bauthor{\bsnm{Konnov}, \binits{I.}},
+\bauthor{\bsnm{Kuppe}, \binits{M.}},
+\bauthor{\bsnm{Merz}, \binits{S.}}:
+\bctitle{Specification and verification with the {TLA}+ trifecta: {TLC},
+  {Apalache}, and {TLAPS}}.
+In: \bbtitle{Leveraging Applications of Formal Methods, Verification and
+  Validation (ISoLA 2022)}.
+\bsertitle{Lecture Notes in Computer Science},
+vol. \bseriesno{13701},
+pp. \bfpage{88}--\blpage{105}.
+\bpublisher{Springer},
+\blocation{Cham}
+(\byear{2022})
+\end{bchapter}
+\endbibitem
+
+%%% 18
+\bibitem[\protect\citeauthoryear{Cirstea et~al.}{2024}]{cirstea2024}
+\begin{bchapter}
+\bauthor{\bsnm{Cirstea}, \binits{H.}},
+\bauthor{\bsnm{Kuppe}, \binits{M.A.}},
+\bauthor{\bsnm{Loillier}, \binits{B.}},
+\bauthor{\bsnm{Merz}, \binits{S.}}:
+\bctitle{Validating traces of distributed programs against {TLA}+
+  specifications}.
+In: \bbtitle{Software Engineering and Formal Methods (SEFM 2024)}.
+\bsertitle{Lecture Notes in Computer Science},
+pp. \bfpage{126}--\blpage{143}.
+\bpublisher{Springer},
+\blocation{Cham}
+(\byear{2024}).
+\doiurl{10.1007/978-3-031-77382-2_8}
+\end{bchapter}
+\endbibitem
+
+%%% 19
+\bibitem[\protect\citeauthoryear{Howard et~al.}{2025}]{howard2025}
+\begin{bchapter}
+\bauthor{\bsnm{Howard}, \binits{H.}},
+\bauthor{\bsnm{Kuppe}, \binits{M.A.}},
+\bauthor{\bsnm{Ashton}, \binits{E.}},
+\bauthor{\bsnm{Chamayou}, \binits{A.}},
+\bauthor{\bsnm{Crooks}, \binits{N.}}:
+\bctitle{Smart casual verification of the confidential consortium framework}.
+In: \bbtitle{22nd USENIX Symposium on Networked Systems Design and
+  Implementation (NSDI 25)}.
+\bpublisher{USENIX Association},
+\blocation{Philadelphia, PA}
+(\byear{2025})
+\end{bchapter}
+\endbibitem
+
+%%% 20
+\bibitem[\protect\citeauthoryear{Utting et~al.}{2012}]{utting2012}
+\begin{barticle}
+\bauthor{\bsnm{Utting}, \binits{M.}},
+\bauthor{\bsnm{Pretschner}, \binits{A.}},
+\bauthor{\bsnm{Legeard}, \binits{B.}}:
+\batitle{A taxonomy of model-based testing approaches}.
+\bjtitle{Software Testing, Verification and Reliability}
+\bvolume{22}(\bissue{5}),
+\bfpage{297}--\blpage{312}
+(\byear{2012})
+\doiurl{10.1002/stvr.456}
+\end{barticle}
+\endbibitem
+
+%%% 21
+\bibitem[\protect\citeauthoryear{Jia and Harman}{2011}]{jia2011}
+\begin{barticle}
+\bauthor{\bsnm{Jia}, \binits{Y.}},
+\bauthor{\bsnm{Harman}, \binits{M.}}:
+\batitle{An analysis and survey of the development of mutation testing}.
+\bjtitle{IEEE Transactions on Software Engineering}
+\bvolume{37}(\bissue{5}),
+\bfpage{649}--\blpage{678}
+(\byear{2011})
+\doiurl{10.1109/TSE.2010.62}
+\end{barticle}
+\endbibitem
+
+%%% 22
+\bibitem[\protect\citeauthoryear{Yasmin et~al.}{2024}]{yasmin2024}
+\begin{botherref}
+\oauthor{\bsnm{Yasmin}, \binits{J.}},
+\oauthor{\bsnm{Wang}, \binits{J.}},
+\oauthor{\bsnm{Tian}, \binits{Y.}},
+\oauthor{\bsnm{Adams}, \binits{B.}}:
+An Empirical Study of Developers' Challenges in Implementing Workflows as Code:
+  A Case Study on {Apache Airflow}.
+arXiv preprint arXiv:2406.00180
+(2024)
+\end{botherref}
+\endbibitem
+
+%%% 23
+\bibitem[\protect\citeauthoryear{Tiwari et~al.}{2025}]{tiwari2025}
+\begin{bchapter}
+\bauthor{\bsnm{Tiwari}, \binits{S.}},
+\bauthor{\bsnm{Chen}, \binits{S.}},
+\bauthor{\bsnm{Joukov}, \binits{A.}},
+\bauthor{\bsnm{Vandervelde}, \binits{P.}},
+\bauthor{\bsnm{Li}, \binits{A.}},
+\bauthor{\bsnm{Padhye}, \binits{R.}}:
+\bctitle{It's about time: An empirical study of date and time bugs in
+  open-source {Python} software}.
+In: \bbtitle{Proceedings of the 22nd International Conference on Mining
+  Software Repositories (MSR 2025)},
+\bconflocation{Ottawa, Canada}
+(\byear{2025})
+\end{bchapter}
+\endbibitem
+
+%%% 24
+\bibitem[\protect\citeauthoryear{{Cronitor}}{2026}]{cronitor}
+\begin{botherref}
+\oauthor{\bsnm{{Cronitor}}}:
+Debugging cron jobs: a troubleshooting guide.
+\url{https://cronitor.io/guides/cron-troubleshooting-guide}.
+Accessed 20 December
+(2026)
+\end{botherref}
+\endbibitem
+
+%%% 25
+\bibitem[\protect\citeauthoryear{{systemd project}}{2026}]{systemdtimer}
+\begin{botherref}
+\oauthor{\bsnm{{systemd project}}}:
+systemd.timer(5) manual page, systemd 263.
+\url{https://man7.org/linux/man-pages/man5/systemd.timer.5.html}.
+Accessed 20 December
+(2026)
+\end{botherref}
+\endbibitem
+
+%%% 26
+\bibitem[\protect\citeauthoryear{{The Kubernetes Authors}}{2026a}]{k8ssource}
+\begin{botherref}
+\oauthor{\bsnm{{The Kubernetes Authors}}}:
+{CronJob} controller source code, \texttt{pkg/controller/cronjob/} (files
+  \texttt{utils.go}, \texttt{cronjob\_controllerv2.go}).
+\url{https://github.com/kubernetes/kubernetes}.
+Default branch, retrieved 20 December
+(2026)
+\end{botherref}
+\endbibitem
+
+%%% 27
+\bibitem[\protect\citeauthoryear{{The Kubernetes Authors}}{2026b}]{k8scronjob}
+\begin{botherref}
+\oauthor{\bsnm{{The Kubernetes Authors}}}:
+{CronJob} (Kubernetes documentation, Workloads, Controllers).
+\url{https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/}.
+Accessed 20 December
+(2026)
+\end{botherref}
+\endbibitem
+
+%%% 28
+\bibitem[\protect\citeauthoryear{Gr{\"o}nholm}{2026}]{apscheduler}
+\begin{botherref}
+\oauthor{\bsnm{Gr{\"o}nholm}, \binits{A.}}:
+{APScheduler} 3.11.3 (Advanced Python Scheduler), source code.
+\url{https://pypi.org/project/APScheduler/}.
+Accessed 20 December
+(2026)
+\end{botherref}
+\endbibitem
+
+%%% 29
+\bibitem[\protect\citeauthoryear{{Apache Software
+  Foundation}}{2026}]{airflowsrc}
+\begin{botherref}
+\oauthor{\bsnm{{Apache Software Foundation}}}:
+{Apache Airflow} 3.4.1, \texttt{airflow-core} (timetables and configuration
+  reference).
+\url{https://github.com/apache/airflow}.
+Retrieved 20 December
+(2026)
+\end{botherref}
+\endbibitem
+
+%%% 30
+\bibitem[\protect\citeauthoryear{{Temporal Technologies}}{2026a}]{temporalsrc}
+\begin{botherref}
+\oauthor{\bsnm{{Temporal Technologies}}}:
+Temporal server, schedules implementation \texttt{service/worker/scheduler/}
+  (\texttt{workflow.go}, \texttt{buffer.go}).
+\url{https://github.com/temporalio/temporal}.
+Default branch, retrieved 20 December
+(2026)
+\end{botherref}
+\endbibitem
+
+%%% 31
+\bibitem[\protect\citeauthoryear{{Temporal Technologies}}{2026b}]{temporaldocs}
+\begin{botherref}
+\oauthor{\bsnm{{Temporal Technologies}}}:
+Schedule (Temporal documentation): overlap policy and catchup window.
+\url{https://docs.temporal.io/schedule}.
+Accessed 20 December
+(2026)
+\end{botherref}
+\endbibitem
+
+\end{thebibliography}
