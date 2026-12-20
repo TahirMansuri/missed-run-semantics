@@ -378,6 +378,27 @@
    "tlc": 508,
    "python": 508,
    "match": true
+  },
+  {
+   "config": "ab_nfb",
+   "env": "long_jobs",
+   "tlc": 43,
+   "python": 43,
+   "match": true
+  },
+  {
+   "config": "ab_nfb",
+   "env": "outage",
+   "tlc": 227,
+   "python": 227,
+   "match": true
+  },
+  {
+   "config": "ab_nfb",
+   "env": "both",
+   "tlc": 508,
+   "python": 508,
+   "match": true
   }
  ]
 }

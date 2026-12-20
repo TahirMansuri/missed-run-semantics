@@ -52,7 +52,12 @@ none but start runs \ThreeBufAllDelay{} minutes late on average. We also find th
 an outage Temporal's default policy starts the \emph{oldest} missed run while Kubernetes
 and systemd start the newest, and that a newest-first backfill policy, which none of the
 six schedulers offers, satisfies a combination of guarantees that no existing
-configuration provides. Specification, code and data are released.}
+configuration provides but can postpone old runs for days. We therefore propose an
+age-bounded newest-first backfill (AB-NFB) that serves the oldest waiting run once it
+reaches an age threshold. It keeps NoOverlap, NoLoss and NoKill, and in the overloaded
+scenario a four-hour threshold keeps the largest observed delay at the oldest-first level
+(\AgeFourMax{} minutes, against \AgeNewMax{} for newest-first) while reducing stale starts
+from \AgeOldStale{} to \AgeFourStale{} per 30 days. Specification, code and data are released.}
 
 \keywords{job scheduling, cron, Kubernetes CronJob, workflow orchestration, TLA$^+$, model checking, conformance testing}
 
@@ -60,62 +65,36 @@ configuration provides. Specification, code and data are released.}
 
 %=====================================================================
 \section{Introduction}\label{sec:intro}
-\authornote{DRAFT INTRODUCTION --- to be rewritten by the author in his own words before submission}
 
-Almost every software organisation runs periodic jobs. Backups, report generation,
-certificate renewal, cache warm-up, data ingestion and clean-up tasks are started by a
-scheduler at fixed times. The classic Unix \texttt{cron} daemon has been joined by systemd
-timers on Linux hosts, by the CronJob resource in Kubernetes, by in-process libraries
-such as APScheduler, and by workflow platforms such as Apache Airflow and Temporal.
+Periodic job execution is an essential part of modern software systems. Applications regularly depend on scheduled tasks for database backups, report generation, data synchronisation, certificate renewal, cache maintenance, and other maintenance operations. These tasks are commonly managed by scheduling mechanisms such as Unix cron, systemd timers, Kubernetes CronJobs, APScheduler, Apache Airflow, and Temporal. Although these tools provide different approaches to scheduling and workflow execution, they share a common responsibility: ensuring that scheduled work is handled when it becomes due.
 
-Two situations are routine for all of them. First, the scheduler may be unavailable when
-a run is due: a host is rebooted or suspended, a controller restarts, a database is
-unreachable. Second, a run may become due while the previous run is still active,
-because the job became slower as data grew. What happens next differs from scheduler to
-scheduler and from setting to setting. The missed run may be executed late, executed
-once for several missed instances, executed for every missed instance, or silently
-dropped. The new run may start in parallel, wait in a queue, be skipped, or terminate the
-active run. None of these choices is wrong in itself, but each one gives up something:
-completeness, timeliness, freshness of the processed data, or isolation between runs.
-Failures of this kind are quiet --- nothing crashes, a run simply does not happen or
-processes stale data --- and studies of cloud incidents show how often such partial and
-silent failures matter in practice~\cite{gunawi2014,gunawi2016}.
+In practical environments, however, scheduled execution does not always follow the intended timetable. Two situations are particularly important. The first occurs when a scheduler or its underlying infrastructure becomes unavailable at the time a job is expected to execute. This may happen because of a system restart, infrastructure failure, temporary service interruption, or controller unavailability. When the scheduler becomes operational again, some scheduled executions may have already been missed. The second situation occurs when a new execution becomes due while an earlier execution of the same job is still running. This can arise when processing time increases, workloads grow, or the execution environment experiences resource constraints.
 
-The semantics are documented, but piecemeal. Each project describes its own settings in
-its own vocabulary, details are sometimes only visible in source code, and behaviour
-changes between versions. To our knowledge there is no side-by-side, precise comparison
-of what the common configurations of these schedulers guarantee. This paper provides one.
-It addresses four research questions:
-\begin{itemize}
-\item \textbf{RQ1} What are the missed-run and overlap semantics of widely used schedulers,
-and can they be captured in one formal model?
-\item \textbf{RQ2} Which correctness guarantees does each configuration provide, in which
-environments?
-\item \textbf{RQ3} Does the model faithfully reflect the real implementations?
-\item \textbf{RQ4} How large are the practical consequences under realistic outages and
-overload?
-\end{itemize}
+Different schedulers handle these situations through different execution policies. A scheduler may ignore missed executions, execute only the most recent missed instance, or attempt to recover all pending executions. Similarly, when executions overlap, the scheduler may allow parallel execution, skip a new execution, maintain a waiting queue, or terminate an existing execution to accommodate a newer one. These behaviours are controlled through configuration options, but the terminology and implementation details differ across scheduling platforms. Consequently, selecting a configuration based only on its name or documentation may not provide a complete understanding of its actual execution behaviour.
 
-\noindent The contributions are:
+The choice of scheduling policy involves several competing requirements. Preventing simultaneous executions may reduce resource contention and avoid inconsistent updates, but it can also result in missed executions. Retaining every scheduled execution improves completeness, although it may introduce substantial delays when the system is overloaded. Prioritising recent executions can improve data freshness, but older pending executions may remain unprocessed for an extended period. In contrast, policies that process pending executions in chronological order preserve the processing sequence but may continue to operate on outdated data while newer executions are waiting. These trade-offs become particularly important when infrastructure outages and long-running jobs occur together.
+
+Although individual scheduling platforms document their execution policies, understanding the differences between them requires examining their actual implementations and configuration behaviour. Documentation alone does not always explain how missed execution times are selected, how pending executions are retained, or how concurrency restrictions affect subsequent scheduling decisions. Furthermore, configuration options that appear similar across platforms may produce different results under the same operating conditions. A common analytical framework is therefore needed to compare these behaviours systematically.
+
+This study addresses this problem by examining the missed-run recovery and execution-overlap semantics of six widely used scheduling platforms: cron, systemd timers, Kubernetes CronJobs, APScheduler, Apache Airflow, and Temporal. Their relevant behaviours are extracted from documentation and source code and represented using three common parameters: catch-up policy, overlap policy, and starting deadline. These parameters are incorporated into a unified TLA$^+$ specification, allowing different scheduler configurations to be evaluated against the same set of correctness properties.
+
+The formal analysis considers five properties: NoOverlap, NoLoss, NoKill, BoundedLateness, and Freshness. These properties represent execution isolation, completeness, execution continuity, timeliness, and the preference for processing more recent scheduled work. The configurations are examined under three operating environments: long-running jobs, scheduler outages, and a combination of both conditions. The TLC model checker is used to explore reachable states and identify counterexamples whenever a configuration violates a specified property.
+
+The study also examines whether the formal model accurately represents practical scheduler behaviour. An executable Python implementation is compared against the TLA$^+$ state space, while conformance experiments are conducted using real scheduler implementations and their corresponding execution traces. Deliberately modified configurations are additionally evaluated to determine whether the conformance approach can identify behavioural differences. Finally, a Monte Carlo simulation is used to investigate the practical effects of different scheduling policies over extended execution periods, considering lost executions, execution delays, and stale processing.
+
+The main contributions of this study are as follows:
 \begin{enumerate}
-\item A source-level extraction of the missed-run and overlap semantics of six schedulers
-(cron, systemd timers, Kubernetes CronJob, APScheduler, Airflow, Temporal) and their
-classification by three parameters (Sect.~\ref{sec:semantics}).
-\item A single parameterised TLA$^+$ model covering \NConfigs{} product configurations,
-five correctness properties, and a proposition on which combinations are unattainable
-(Sect.~\ref{sec:model}).
-\item A guarantee matrix for all configurations in three environments, obtained with
-\NRunsMain{} TLC runs, each violation with a shortest counterexample (Sect.~\ref{sec:rq2}).
-\item Evidence that the model matches real code: exact state-graph agreement of an
-executable mirror and trace conformance against APScheduler, Temporal and Airflow code,
-with deliberately wrong models rejected (Sect.~\ref{sec:rq3}).
-\item A Monte-Carlo quantification of lost runs, start delay and staleness, and a
-decision guide for practitioners; it also identifies a newest-first backfill policy that
-no studied scheduler offers (Sects.~\ref{sec:rq4} and~\ref{sec:discussion}).
+\item \textbf{Unified semantic classification:} A systematic comparison of missed-run recovery and overlap-handling behaviour across six scheduling platforms, represented through three common scheduling parameters (Sect.~\ref{sec:semantics}).
+\item \textbf{Formal specification and verification:} A parameterised TLA$^+$ model covering \NConfigs{} scheduler configurations and five correctness properties, evaluated under long-job, outage, and combined operating conditions (Sects.~\ref{sec:model} and~\ref{sec:rq2}).
+\item \textbf{Model and implementation conformance:} An executable model is compared with the formal specification and real scheduler implementations to assess behavioural consistency and detect incorrect policy representations (Sect.~\ref{sec:rq3}).
+\item \textbf{Quantitative evaluation:} A Monte Carlo study measures the practical consequences of scheduling policies in terms of execution loss, start delay, and stale processing under different infrastructure and workload conditions (Sect.~\ref{sec:rq4}).
+\item \textbf{Analysis of alternative backfill strategies:} The study investigates a newest-first backfill policy that prioritises recent scheduled executions while retaining older pending executions, and examines the limitations of this approach under sustained workload pressure.
+\item \textbf{Age-bounded newest-first backfill (AB-NFB):} A policy that prioritises recent executions but gives priority to the oldest pending execution once it reaches a configurable waiting-age threshold. It is specified in the same model, model checked against the same properties, and compared with newest-first and oldest-first backfill in simulation (Sect.~\ref{sec:abnfb}).
 \end{enumerate}
 
-Section~\ref{sec:related} discusses related work, Sect.~\ref{sec:setup} the experimental
-setup, Sect.~\ref{sec:threats} threats to validity, and Sect.~\ref{sec:concl} concludes.
+Through these contributions, the study aims to provide a common basis for understanding, verifying, and selecting scheduling policies. Rather than treating scheduler configuration options as isolated implementation details, it evaluates their behaviour against consistent correctness requirements and practical workload conditions.
+
+Section~\ref{sec:related} discusses related work, Sect.~\ref{sec:setup} the experimental setup, Sect.~\ref{sec:threats} threats to validity, and Sect.~\ref{sec:concl} concludes.
 
 %=====================================================================
 \section{Background and related work}\label{sec:related}
@@ -177,7 +156,7 @@ configuration is compared with all others on the same properties, environments a
 workloads.
 
 %=====================================================================
-\section{Missed-run and overlap semantics of six schedulers (RQ1)}\label{sec:semantics}
+\section{Missed-run and overlap semantics of six schedulers}\label{sec:semantics}
 
 We read the relevant source code of each scheduler at the version current on
 20~December 2026, together with its documentation. Table~\ref{tab:semantics} summarises
@@ -259,6 +238,8 @@ separate rows because they are separate products. We also add one hypothetical
 configuration, \emph{newest-first backfill}: catch up all missed times, never overlap,
 and start the newest waiting time first. It is not offered by any of the six schedulers
 and is included to test whether a different combination of guarantees is attainable.
+Finally, Sect.~\ref{sec:model} adds the age-bounded variant AB-NFB proposed in this
+paper.
 
 %=====================================================================
 \section{A unified model}\label{sec:model}
@@ -322,6 +303,22 @@ queue that serves the oldest entry first (BufAll) keeps NoLoss and NoOverlap but
 Freshness. The hypothetical newest-first backfill shows that this particular conflict is
 not fundamental (Sect.~\ref{sec:rq2}).
 
+\subsection{Age-bounded newest-first backfill (AB-NFB)}\label{sec:abnfb-def}
+The proposed policy uses catch-up rule \emph{All} and a new overlap rule
+\emph{BufAllAged} with an age threshold $A$. While a run is active, every candidate is
+kept in the buffer, as in BufAll. When no run is active and the buffer holds the ordered
+nominal times $q_1<\dots<q_k$ at tick $n$, the policy starts
+\[
+\begin{cases}
+q_1 & \text{if } n-q_1 \ge A \quad\text{(the oldest waiting time has become too old)},\\
+q_k & \text{otherwise (the newest waiting time)},
+\end{cases}
+\]
+and keeps the others. With $A=\infty$ it is the newest-first backfill, and with $A=0$ it is
+oldest-first BufAll. In the TLA$^+$ module it is one more branch of the overlap
+decision, so it is checked with exactly the same actions, environments and properties as
+the product configurations; in the model-checking runs $A=2P$.
+
 %=====================================================================
 \section{Experimental setup}\label{sec:setup}
 
@@ -335,12 +332,12 @@ Figure~\ref{fig:approach} gives an overview of the method.
   arr/.style={-{Stealth[length=1.6mm]}, thin}]
 \node[box] (src) {Source code and docs of six schedulers};
 \node[box, right=of src] (tla) {TLA$^+$ model \texttt{MissedRuns} (3 parameters)};
-\node[res, right=of tla] (tlc) {TLC guarantee matrix (RQ2)};
+\node[res, right=of tla] (tlc) {TLC guarantee matrix};
 \node[box, below=of tla] (mir) {Executable mirror \texttt{model.py}};
 \node[box, below=of src] (real) {Real code: APScheduler, Temporal, Airflow};
-\node[res, right=of mir] (conf) {Conformance (RQ3)};
+\node[res, right=of mir] (conf) {Conformance};
 \node[box, below=of mir] (sim) {Monte-Carlo simulator};
-\node[res, right=of sim] (mc) {Loss, delay, staleness (RQ4)};
+\node[res, right=of sim] (mc) {Loss, delay, staleness};
 \draw[arr] (src) -- (tla); \draw[arr] (tla) -- (tlc);
 \draw[arr] (tla) -- node[left, font=\tiny]{same states} (mir);
 \draw[arr] (real) -- node[above, font=\tiny]{traces} (mir);
@@ -351,7 +348,7 @@ Figure~\ref{fig:approach} gives an overview of the method.
 checked automatically.}\label{fig:approach}
 \end{figure}
 
-\paragraph{Model checking (RQ2).}
+\paragraph{Model checking.}
 Each configuration is checked against each property separately in three environments, so
 that every cell of the guarantee matrix has its own verdict and, if violated, its own
 shortest counterexample (TLC searches breadth-first). The main bounds are $H=18$, $P=3$
@@ -361,11 +358,16 @@ up to six down ticks) and E3 \emph{both} ($D=5$, six down ticks). This gives
 $=$ \NRunsMain{} runs. A second, smaller set of bounds ($H=8$, $P=2$, $D\le3$, up to three
 down ticks; \NRunsSmall{} runs) is used for trace conformance.
 
-\paragraph{Conformance (RQ3).}
+\paragraph{Conformance.}
 \emph{State-graph conformance.} An executable Python mirror of the specification
-(\texttt{model.py}) computes the reachable state graph by breadth-first search. Its number
-of distinct states is compared with TLC's for every configuration and environment, on the
-main bounds (\NFullGraph{} cases, TLC run with no property other than type correctness).
+(\texttt{model.py}) computes the reachable state graph by breadth-first search. TLC writes
+every reachable state with its \texttt{-dump} option; we parse these states and require
+the \emph{set} of states produced by the mirror to be identical to TLC's, for every
+configuration and environment on both bounds (\NSetsSmall{} and \NSetsMain{} cases).
+Comparing state counts alone is not sufficient: as a negative control, the mirror run
+with the newest-first or the oldest-first rule reaches exactly as many states as TLC's
+AB-NFB model on all three small environments, but the state sets differ, and the check
+reports the difference.
 \emph{Trace conformance.} For a concrete environment trace (a set of down ticks and a
 duration per run) the mirror gives a deterministic outcome per nominal time. We enumerate
 all traces on the small bounds --- every set of at most three down ticks out of eight and
@@ -386,7 +388,7 @@ only, not \texttt{max\_active\_runs}.
 For each system we also run deliberately wrong models (a different catch-up rule, overlap
 rule or deadline) to confirm that the comparison detects mismatches.
 
-\paragraph{Monte-Carlo study (RQ4).}
+\paragraph{Monte-Carlo study.}
 An hourly job ($P=12$ ticks of five minutes) is simulated for \SimDays{} days under three
 scenarios with \SimSeeds{} random seeds each. Scheduler outages arrive as a Poisson
 process with log-normal durations (median 10 minutes, $\sigma=1$, 0.25 outages per week)
@@ -408,7 +410,7 @@ version 2026.12.16 (\texttt{tla2tools.jar}), Python~3.13.18, Go~1.24.7.
 %=====================================================================
 \section{Results}\label{sec:results}
 
-\subsection{RQ2: guarantees of each configuration}\label{sec:rq2}
+\subsection{Guarantees of each configuration}\label{sec:rq2}
 
 \begin{table*}[t]
 \caption{Guarantee matrix (main bounds, \NRunsMain{} TLC runs). \cmark: property holds on
@@ -455,7 +457,7 @@ long, computed with the validated model. The configurations differ in which runs
 and when they start.}\label{fig:timeline}
 \end{figure}
 
-\subsection{RQ3: does the model match the real code?}\label{sec:rq3}
+\subsection{Does the model match the real code?}\label{sec:rq3}
 
 \begin{table}[t]
 \caption{Conformance results. ``Wrong models'': number of traces on which deliberately
@@ -465,14 +467,15 @@ wrong parameter choices disagree with the real code (range over the variants tri
 \toprule
 Check & Configurations & Cases/traces & Mismatches & Wrong models\\
 \midrule
-Mirror vs.\ TLC (state graph) & all, main bounds & \NFullGraph{} & 0 & ---\\
-Mirror vs.\ TLC (state graph) & all, small bounds & \NFullGraphSmall{} & 0 & ---\\
+Mirror vs.\ TLC (identical state sets) & all, main bounds & \NSetsMain{} & 0 & ---\\
+Mirror vs.\ TLC (identical state sets) & all, small bounds & \NSetsSmall{} & 0 & 6 of 6$^{a}$\\
 APScheduler \APSVersion{} & default; no grace & 2$\times$\APSTraces{} & 0 & \APSMutMin--\APSMutMax\\
 Temporal \texttt{ProcessBuffer} & 5 overlap policies & \TempTraces{} & 0 & \TempWrongMin--\TempWrongMax\\
 Airflow \AFVersion{} timetables & cron, delta; catchup on/off & 4$\times$\AFTraces{} & 0 & \AFWrong{} each\\
 Simulator vs.\ mirror & all configurations & \SimEquiv{} & 0 & ---\\
 \bottomrule
 \end{tabular}
+\par\vspace{3pt}{\footnotesize $^{a}$Negative control (AB-NFB states vs.\ mirror with newest-first or oldest-first rule): equal counts, different sets, detected.}
 \end{table}
 
 Table~\ref{tab:conf} summarises the conformance checks. The executable mirror reproduces
@@ -487,7 +490,7 @@ because any late start is dropped by the deadline anyway; changing the deadline 
 detected. Similarly, Temporal \texttt{TerminateOther} behaves identically under catch-up
 rule \emph{All} and \emph{Latest}, since it always starts the newest entry.
 
-\subsection{RQ4: practical consequences}\label{sec:rq4}
+\subsection{Practical consequences}\label{sec:rq4}
 
 \begin{table*}[t]
 \caption{Monte-Carlo results (\SimSeeds{} seeds $\times$ \SimDays{} days, hourly job). Lost: runs dropped or
@@ -533,25 +536,60 @@ again, and the largest delay reaches \ThreeLifoMax{} minutes against \ThreeBufAl
 for oldest-first queues. Freshness is bought with possible starvation of old runs, so in
 practice such a policy needs an additional age limit or a periodic oldest-first pass.
 
-%=====================================================================
-\section{Discussion}\label{sec:discussion}
-\authornote{DRAFT DISCUSSION --- to be rewritten by the author in his own words before submission}
+\subsection{The proposed AB-NFB policy}\label{sec:abnfb}
 
-\paragraph{A decision guide.}
-Table~\ref{tab:guide} condenses the results into advice. The first question is whether a
-missed run must be executed at all. Jobs whose effect is idempotent and refers to
-``now'' (refreshing a cache, renewing a certificate) are well served by a
-\emph{Latest}-style rule with overlap forbidden: Kubernetes \texttt{Forbid} without a short
-deadline, systemd with \texttt{Persistent=true}, or APScheduler with a realistic grace
-period. Jobs that process a time slice (a day's partition, an hourly export) need every
-nominal time: Airflow with \texttt{catchup=True} or Temporal \texttt{BufferAll}, with the
-explicit knowledge that runs will be late and served oldest first. Where freshness
-matters as well, none of the six schedulers offers newest-first backfill; it can be
-approximated by triggering the newest run first and backfilling the rest separately,
-keeping in mind the starvation risk shown in Sect.~\ref{sec:rq4}.
+\paragraph{Guarantees.} The last row of Table~\ref{tab:matrix} shows AB-NFB with $A=2P$.
+Like the queue-all policies and the newest-first backfill, it satisfies NoOverlap, NoLoss
+and NoKill in all three environments. It violates BoundedLateness, which
+Proposition~\ref{prop:imposs} shows to be unavoidable together with NoLoss, and it
+violates Freshness: whenever the age rule selects the oldest waiting time while a newer
+one is due, a stale start occurs by definition. AB-NFB therefore does not add a
+guarantee; its purpose is to control \emph{how often} freshness is given up and
+\emph{how long} old runs can wait.
+
+\paragraph{Effect of the age threshold.} We ran AB-NFB with thresholds of 1, 2, 4, 8 and
+24~hours on the same \SimSeeds{} seeds as Sect.~\ref{sec:rq4}, together with oldest-first
+(BufAll) and newest-first backfill (Table~\ref{tab:abnfb}, Fig.~\ref{fig:abnfb}). No run is
+dropped by any of these policies. In the healthy scenario the variants differ by at most ten minutes in their largest delay. In
+the overloaded scenario S3, the threshold moves the policy between the two extremes. A
+one-hour threshold behaves exactly like oldest-first. With four hours the largest
+observed delay equals that of oldest-first (\AgeFourMax{} minutes) while stale starts fall
+from \AgeOldStale{} to \AgeFourStale{} per 30 days; with eight hours the largest delay is
+\AgeEightMax{} minutes and stale starts fall to \AgeEightStale{}; the 99th-percentile delay
+is \AgeEightPNN{} minutes, against \AgeOldPNN{} for oldest-first and \AgeNewPNN{} for
+newest-first. With 24 hours stale starts almost disappear (\AgeTwentyFourStale{}), and the
+largest delay rises to \AgeTwentyFourMax{} minutes, still far below the \AgeNewMax{}
+minutes of strict newest-first. These are observed values for the simulated workloads;
+the model checking does not establish a bound on waiting time.
 
 \begin{table}[t]
-\caption{Decision guide derived from Tables~\ref{tab:matrix} and~\ref{tab:sim}.}\label{tab:guide}
+\caption{AB-NFB age threshold versus oldest-first and newest-first backfill
+(\SimSeeds{} seeds $\times$ \SimDays{} days; delays in minutes, p99 averaged over seeds, max over all
+seeds; stale = stale starts per 30 days).}\label{tab:abnfb}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\input{tab_abnfb}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{abnfb}
+\caption{Freshness versus waiting time. Each point is one backfill order; AB-NFB points
+(connected) range from oldest-first-like (small threshold) to newest-first-like (large
+threshold).}\label{fig:abnfb}
+\end{figure}
+
+%=====================================================================
+\section{Discussion}\label{sec:discussion}
+
+The results demonstrate that missed-run recovery and execution-overlap policies involve several competing requirements that cannot always be satisfied simultaneously. Although the studied schedulers provide different configuration options, their behaviour can be understood through a common set of scheduling parameters. This makes it possible to compare their guarantees independently of their product-specific terminology.
+
+\paragraph{Choosing a scheduling policy according to workload requirements.}
+The results indicate that there is no universally suitable scheduling configuration for every periodic workload. The appropriate choice depends on the importance of execution completeness, execution isolation, timeliness, and data freshness. For jobs such as cache refreshes or certificate renewals, processing the most recent scheduled execution may be sufficient because older executions have little operational value. In these situations, a latest-oriented catch-up policy with restricted overlap can be appropriate.
+
+However, jobs that process individual time intervals, such as periodic exports, financial records, or partition-based data processing, may require every scheduled execution to be retained. For such workloads, queue-based approaches such as Airflow catch-up with a single active run or Temporal BufferAll provide better execution completeness. Their disadvantage is that pending executions may accumulate during periods of high workload, resulting in substantial processing delays. Therefore, the decision to retain every execution should also consider the system's available processing capacity and the acceptable delay. Table~\ref{tab:guide} summarises these choices.
+
+\begin{table}[t]
+\caption{Decision guide derived from Tables~\ref{tab:matrix}, \ref{tab:sim} and~\ref{tab:abnfb}.}\label{tab:guide}
 \footnotesize
 \begin{tabular}{@{}p{3.6cm}p{7.4cm}@{}}
 \toprule
@@ -560,25 +598,48 @@ Requirement & Suitable configurations (and the price)\\
 Every nominal time must run & Airflow \texttt{catchup=True}; Temporal \texttt{BufferAll} (late, oldest first); \texttt{Allow} variants (parallel runs)\\
 Never two runs at once & systemd; K8s \texttt{Forbid}; APScheduler \texttt{max\_instances=1}; Temporal \texttt{Skip}/\texttt{BufferOne}/\texttt{BufferAll} (some lose runs)\\
 Newest data first after an outage & K8s \texttt{Forbid}/\texttt{Allow}, systemd \texttt{Persistent=true}, Airflow \texttt{catchup=False} (older runs lost); avoid Temporal \texttt{Skip}\\
+Every run, mostly fresh, bounded waiting in practice & AB-NFB (proposed; not offered by the studied schedulers)\\
 A run must never be killed & anything except \texttt{Replace}/\texttt{TerminateOther}\\
 Short starting deadline & expect loss after every outage longer than the deadline (APScheduler default: 1\,s)\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Silent defaults.} Several defaults are risky without being wrong. APScheduler's
-one-second grace period drops every run that cannot start within a second; Temporal's
-default \texttt{Skip} processes the oldest missed slot after an outage; Airflow~3 disables
-catch-up by default. These choices are documented, but their consequences only become
-visible when configurations are compared on the same scenarios, which is what the model
-makes possible.
+\paragraph{The impact of execution overlap and scheduler unavailability.}
+An important observation is that execution overlap and scheduler outages create different types of problems. Long-running jobs can cause missed executions even when the scheduler itself remains available. Conversely, infrastructure outages can cause multiple scheduled instances to become overdue before the scheduler resumes normal operation. When both conditions occur together, the consequences become more significant because the scheduler must handle previously missed executions while an earlier execution may still be active.
 
-\paragraph{For documentation and tool builders.} The three-parameter vocabulary
-(catch-up rule, overlap rule, deadline) is enough to describe all studied configurations
-and could be used in documentation to make behaviour comparable. A scheduler could also
-offer the newest-first backfill policy, which achieves a combination of guarantees that
-users currently cannot configure, provided it is combined with an age limit to avoid
-starvation (Sect.~\ref{sec:rq4}).
+The formal results show that policies that prevent overlap can lose scheduled executions under sustained workload pressure. Policies that retain all executions avoid this loss but may introduce an increasing backlog. Allowing parallel executions reduces waiting time in some situations, but increases resource consumption and can create concurrent access to shared resources. Replacement-based policies provide another option, although terminating an active execution may be unacceptable for operations that require completion.
+
+\paragraph{Freshness and the ordering of pending executions.}
+The ordering of pending executions is another important factor identified by this study. The comparison shows that schedulers do not necessarily process missed executions in the same order. For example, Temporal's default Skip policy selects the oldest missed execution, whereas Kubernetes and systemd persistent timers prioritise the most recent missed execution in the examined configurations.
+
+This difference becomes important when the value of a scheduled execution depends on how recent its underlying data is. Processing older pending executions first may preserve chronological completeness, but the results can remain outdated while the backlog is being processed. Prioritising newer executions improves freshness, but it may repeatedly postpone older pending executions.
+
+The hypothetical newest-first backfill policy illustrates this trade-off. It retains pending executions, prevents overlapping execution, and selects the newest available execution first. In the formal model, this policy satisfies NoOverlap, NoLoss, NoKill, and Freshness across the examined environments. However, it does not satisfy BoundedLateness. The simulation further reveals that its maximum observed delay can become considerably larger than that of oldest-first queue-based policies under sustained overload. This indicates that prioritising freshness alone is insufficient when older pending executions must also receive attention.
+
+\paragraph{The need for age-aware execution prioritisation.}
+The observed delay of the newest-first backfill policy suggests an additional improvement. During sustained overload, repeatedly selecting newer executions can leave an older pending execution waiting for an extended period. In the simulation, the maximum observed delay reaches \AgeNewMax{} minutes, which is approximately 8.8 days. This behaviour highlights the starvation risk associated with strict newest-first scheduling.
+
+An alternative is the age-bounded newest-first backfill (AB-NFB) policy evaluated in Sect.~\ref{sec:abnfb}, which combines newest-first selection with an age-based priority mechanism. Under normal conditions, the scheduler prioritises the newest pending execution to maintain data freshness. However, when the oldest pending execution reaches a predefined waiting-age threshold, the scheduler gives priority to the oldest eligible execution. This approach introduces a controlled opportunity for older executions to progress without completely abandoning the freshness objective.
+
+Such a policy introduces a measurable trade-off between freshness and waiting-time fairness. Unlike strict newest-first scheduling, it does not guarantee that the newest execution is always selected, and the model checker accordingly reports Freshness violations for it, as for oldest-first queues, while NoOverlap, NoLoss and NoKill hold in all three environments. In the simulation, the age threshold moves the policy between the two extremes. With a four-hour threshold its largest delay in S3 equals that of oldest-first backfill (\AgeFourMax{} minutes) while stale starts fall from \AgeOldStale{} to \AgeFourStale{} per 30 days; with an eight-hour threshold the largest delay is \AgeEightMax{} minutes and stale starts fall to \AgeEightStale{}. These bounds are observed in the simulated workloads, not proven, so the threshold remains a workload-specific choice.
+
+\paragraph{The importance of formal verification and implementation conformance.}
+The agreement between the executable model and the model-checking results provides evidence that the formal specification has been represented consistently in the Python implementation. The conformance experiments with APScheduler, Temporal's buffer resolution and Airflow's timetables further demonstrate that the model can reproduce the observed behaviour of real scheduling implementations across an exhaustive set of bounded execution traces. The rejection of deliberately modified policy variants also indicates that the comparison is capable of identifying meaningful differences rather than simply producing matching results for the selected configurations.
+
+This combination of formal modelling and implementation-level validation is important because scheduler behaviour is influenced by implementation details that may not be immediately apparent from configuration documentation. A common model makes it possible to investigate these details systematically and to identify cases where an apparently reasonable configuration does not provide the expected execution guarantees.
+
+\paragraph{Practical implications for scheduler designers and users.}
+The proposed three-parameter classification can help developers and system administrators understand scheduling behaviour before deploying a configuration in production. Instead of relying only on product-specific option names, users can evaluate a configuration in terms of which missed executions it retains, how it handles concurrent executions, and how long an execution is allowed to remain pending before it becomes ineligible.
+
+For scheduler developers, the results suggest that exposing more explicit backfill-ordering and age-based prioritisation controls could improve the flexibility of existing platforms. Such controls would allow users to select a policy based on the operational importance of recent data, execution completeness, and acceptable waiting time.
+
+\paragraph{Limitations and future directions.}
+The analysis uses bounded formal models and assumed workload distributions. Although counterexamples demonstrate violations within the explored state space, properties that hold within these bounds should not automatically be interpreted as proofs for every possible execution horizon. The implementation-conformance experiments also cover different levels of integration across the studied platforms, and the Kubernetes controller is not directly executed in the current conformance harness.
+
+Further work should investigate larger scheduling horizons, additional infrastructure failure conditions, retry behaviour, time-zone transitions, and clock variations. The age-bounded backfill policy should additionally be examined with an age threshold that adapts to the observed backlog and inside a real scheduler implementation.
+
+Overall, the findings show that scheduler selection should be based on the guarantees required by the workload rather than on configuration names or default settings alone. A unified formal model, supported by implementation conformance and workload simulation, provides a practical way to understand these trade-offs and evaluate alternative scheduling strategies.
 
 %=====================================================================
 \section{Threats to validity}\label{sec:threats}
@@ -617,8 +678,12 @@ five properties in three environments, and validated the model against the real 
 APScheduler, Temporal and Airflow. Under outages no configuration satisfies all
 properties; the choice is between losing runs, running them late, running them stale,
 running them in parallel or killing them. The results give practitioners a basis for
-choosing a configuration deliberately, and they point to a newest-first backfill policy
-that existing schedulers could add. Future work includes executing the Kubernetes
+choosing a configuration deliberately. They also show that strict newest-first backfill,
+although it keeps every run and processes the newest data first, can postpone old runs
+for days. The proposed age-bounded variant AB-NFB keeps the same safety properties and,
+through one threshold, lets users trade stale processing against waiting time; in the
+overloaded scenario a threshold of a few hours removed most stale starts without
+increasing the largest observed delay beyond that of oldest-first processing. Future work includes executing the Kubernetes
 controller code in a conformance harness, modelling retries and time-zone transitions,
 and checking unbounded horizons with a theorem prover.
 
@@ -638,22 +703,26 @@ Not applicable.
 \subsection*{Data, materials and code availability}
 The TLA$^+$ specification, the executable model, the conformance harnesses, the simulation
 and analysis scripts, the raw result files and the retrieved source files with their
-hashes are available at \authornote{Zenodo DOI and GitHub URL to be added} (MIT licence).
+hashes are openly available on Zenodo at \url{https://doi.org/10.5281/zenodo.25449510}
+and on GitHub at \url{https://github.com/TahirMansuri/missed-run-semantics} (MIT licence;
+third-party files keep their original licences).
 \subsection*{Use of AI tools}
-\authornote{TO BE FINALISED BY THE AUTHOR after his own contributions and reproduction}
-Claude (Anthropic) was used as an AI-assisted research tool during the development of
-this work. Its assistance included extracting scheduler semantics from source code and
-documentation, developing the TLA$^+$ specification and the Python and Go code, executing
-and analysing experiments, assisting with literature searches and reference
-verification, and drafting and improving the clarity and language of the manuscript.
-The research problem and overall research direction were set by the author. All
-AI-assisted outputs were critically reviewed and verified before inclusion. The author
-takes full responsibility for the accuracy, integrity and final content of this
-manuscript. No AI system is listed as an author or is considered an author of this work.
+Claude (Anthropic) was used as an AI-assisted research tool during this work. Its
+assistance included extracting scheduler semantics from source code and documentation,
+developing the TLA$^+$ specification and the Python and Go code, executing and analysing
+experiments, assisting with literature searches and reference verification, and drafting
+and improving the clarity and language of the sections other than the Introduction and
+the Discussion. The AB-NFB policy was proposed by the author and was implemented and
+evaluated with AI assistance. All AI-assisted outputs were critically reviewed by the
+author before inclusion. The author takes full responsibility for the accuracy, integrity
+and final content of this manuscript. No AI system is listed as an author or is
+considered an author of this work.
 \subsection*{Author contribution}
-\authornote{TO BE FINALISED BY THE AUTHOR}
-Tahir Husen Najir Mansuri conceived the research problem, set the overall research
-direction, directed the study and approved the final manuscript.
+Tahir Husen Najir Mansuri conceived the research problem, set the research direction,
+wrote the Introduction and the Discussion, proposed the age-bounded newest-first backfill
+policy, independently re-executed the model-checking matrix and the APScheduler
+conformance experiment on his own computer, reviewed all results, and approved the final
+manuscript.
 
 \bibliography{refs}
 

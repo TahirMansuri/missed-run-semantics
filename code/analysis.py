@@ -23,7 +23,7 @@ LABEL = {
     "airflow_nocatchup": "Airflow no-catchup", "temporal_skip": "Temporal Skip",
     "temporal_bufone": "Temporal BufferOne", "temporal_bufall": "Temporal BufferAll",
     "temporal_terminate": "Temporal TerminateOther", "temporal_allowall": "Temporal AllowAll",
-    "lifo_backfill": "Newest-first backfill (hyp.)"}
+    "lifo_backfill": "Newest-first backfill (hyp.)", "ab_nfb": "AB-NFB (proposed)"}
 
 
 def fig_timeline(configs):
@@ -93,9 +93,9 @@ def fig_tradeoff(d, summ, configs):
     scns = list(d["scenarios"].keys())
     titles = {"S1_healthy": "S1 healthy", "S2_unstable": "S2 unstable infrastructure",
               "S3_overloaded": "S3 overloaded job"}
-    fam = {"cron": "o", "systemd": "s", "k8s": "^", "aps": "D", "airflow": "v", "temporal": "P", "lifo": "*"}
+    fam = {"cron": "o", "systemd": "s", "k8s": "^", "aps": "D", "airflow": "v", "temporal": "P", "lifo": "*", "ab": "X"}
     fcol = {"cron": "#555555", "systemd": "#8c6d31", "k8s": "#2a6fb0", "aps": "#7b3294",
-            "airflow": "#1a9850", "temporal": "#d6604d", "lifo": "#000000"}
+            "airflow": "#1a9850", "temporal": "#d6604d", "lifo": "#000000", "ab": "#b5179e"}
     fig, axs = plt.subplots(1, 3, figsize=(7.0, 2.6))
     for ax, scn in zip(axs, scns):
         for c in configs:
@@ -121,11 +121,60 @@ def fig_tradeoff(d, summ, configs):
             ax.spines[s_].set_visible(False)
     axs[0].set_ylabel("runs lost: dropped + killed (%)")
     from matplotlib.lines import Line2D
-    hand = [Line2D([], [], marker=fam[k], ls="", color=fcol[k], label={"aps": "APScheduler", "lifo": "newest-first (hyp.)", "k8s": "Kubernetes"}.get(k, k),
+    hand = [Line2D([], [], marker=fam[k], ls="", color=fcol[k], label={"aps": "APScheduler", "lifo": "newest-first (hyp.)", "ab": "AB-NFB", "k8s": "Kubernetes"}.get(k, k),
                    markersize=5) for k in fam]
-    fig.legend(handles=hand, loc="upper center", ncol=7, frameon=False, fontsize=7, bbox_to_anchor=(0.5, 1.02))
+    fig.legend(handles=hand, loc="upper center", ncol=8, frameon=False, fontsize=7, bbox_to_anchor=(0.5, 1.02))
     fig.tight_layout(rect=(0, 0, 1, 0.92))
     fig.savefig(os.path.join(FIG, "tradeoff.pdf"))
+    plt.close(fig)
+
+
+def age_summary():
+    d = json.load(open(os.path.join(HERE, "results_sim_age.json")))
+    agg = collections.defaultdict(list)
+    for r in d["rows"]:
+        agg[(r["scenario"], r["variant"])].append(r)
+    out = {}
+    for (scn, v), rs in agg.items():
+        out[f"{scn}|{v}"] = dict(late_mean=float(np.mean([r["late_mean"] for r in rs])),
+                                 late_p99=float(np.mean([r["late_p99"] for r in rs])),
+                                 late_max=float(max(r["late_max"] for r in rs)),
+                                 stale=float(np.mean([r["stale"] for r in rs])),
+                                 dropped=int(sum(r["dropped"] for r in rs)))
+    return d, out
+
+
+def fig_age(d, summ):
+    fig, axs = plt.subplots(1, 2, figsize=(6.8, 2.6))
+    for ax, scn, title in zip(axs, ["S2_unstable", "S3_overloaded"], ["S2 unstable infrastructure", "S3 overloaded job"]):
+        xs, ys, groups = [], [], {}
+        for v in d["variants"]:
+            s = summ[f"{scn}|{v}"]
+            col = "#2a6fb0" if v.startswith("oldest") else "#000000" if v.startswith("newest") else "#b5179e"
+            mk = "s" if v.startswith("oldest") else "*" if v.startswith("newest") else "X"
+            ax.scatter(s["stale"], s["late_max"], color=col, marker=mk, s=36, zorder=3)
+            lab = v.replace("AB-NFB, AGE = ", "AGE ").replace(" (BufAll)", "")
+            groups.setdefault((round(s["stale"], 2), round(s["late_max"])), []).append(lab)
+            if v.startswith("AB-NFB"):
+                xs.append(s["stale"]); ys.append(s["late_max"])
+        items = sorted(groups.items())
+        xmax = max(k[0] for k, _ in items) or 1
+        for k, ((x, y), labs) in enumerate(items):
+            ha = "right" if x >= 0.95 * xmax else "left" if x <= 0.05 * xmax else "center"
+            ax.annotate(" = ".join(labs), (x, y), textcoords="offset points", xytext=(0, 7 if k % 2 == 0 else -13),
+                        fontsize=6.5, color=MUTED, ha=ha)
+        ax.plot(xs, ys, color="#b5179e", lw=0.8, alpha=0.6, zorder=2)
+        if scn == "S3_overloaded":
+            ax.set_yscale("log")
+        ax.margins(x=0.12, y=0.15)
+        ax.set_title(title, fontsize=8)
+        ax.set_xlabel("stale starts per 30 days (mean)")
+        ax.grid(color="#e5e5e5", lw=0.5)
+        for s_ in ("top", "right"):
+            ax.spines[s_].set_visible(False)
+    axs[0].set_ylabel("largest start delay (min)")
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG, "abnfb.pdf"))
     plt.close(fig)
 
 
@@ -156,11 +205,13 @@ def main():
     fig_timeline(configs)
     d, summ = sim_summary()
     fig_tradeoff(d, summ, configs)
+    da, sa = age_summary()
+    fig_age(da, sa)
     small = matrix_summary(os.path.join(HERE, "..", "tla", "results_matrix.json"))
     json.dump({"matrix_main": {k: v for k, v in ms.items() if k != "meta"},
                "matrix_small": {k: small[k] for k in ("total_runs", "total_seconds", "max_states",
                                                        "configs_all5_under_outage", "n_violated")},
-               "sim": summ}, open(os.path.join(HERE, "results_summary.json"), "w"), indent=1)
+               "sim": summ, "sim_age": sa}, open(os.path.join(HERE, "results_summary.json"), "w"), indent=1)
     print("runs", ms["total_runs"], "sec", round(ms["total_seconds"]), "max states", ms["max_states"],
           "violated", ms["n_violated"], "max cex", ms["max_cex"], "all5:", ms["configs_all5_under_outage"])
 

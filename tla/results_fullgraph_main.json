@@ -29,378 +29,399 @@
    "env": "long_jobs",
    "verdict": "holds",
    "distinct_states": 50,
-   "seconds": 0.72
+   "seconds": 0.74
   },
   {
    "config": "cron",
    "env": "outage",
    "verdict": "holds",
    "distinct_states": 2592,
-   "seconds": 1.37
+   "seconds": 1.43
   },
   {
    "config": "cron",
    "env": "both",
    "verdict": "holds",
    "distinct_states": 4637,
-   "seconds": 1.49
+   "seconds": 1.83
   },
   {
    "config": "systemd",
    "env": "long_jobs",
    "verdict": "holds",
    "distinct_states": 123,
-   "seconds": 0.73
+   "seconds": 1.0
   },
   {
    "config": "systemd",
    "env": "outage",
    "verdict": "holds",
    "distinct_states": 2592,
-   "seconds": 1.33
+   "seconds": 1.66
   },
   {
    "config": "systemd",
    "env": "both",
    "verdict": "holds",
    "distinct_states": 5140,
-   "seconds": 1.57
+   "seconds": 1.74
   },
   {
    "config": "systemd_persist",
    "env": "long_jobs",
    "verdict": "holds",
    "distinct_states": 123,
-   "seconds": 0.77
+   "seconds": 0.86
   },
   {
    "config": "systemd_persist",
    "env": "outage",
    "verdict": "holds",
    "distinct_states": 8624,
-   "seconds": 2.5
+   "seconds": 2.53
   },
   {
    "config": "systemd_persist",
    "env": "both",
    "verdict": "holds",
    "distinct_states": 30696,
-   "seconds": 4.5
+   "seconds": 4.94
   },
   {
    "config": "k8s_allow",
    "env": "long_jobs",
    "verdict": "holds",
    "distinct_states": 50,
-   "seconds": 0.74
+   "seconds": 1.01
   },
   {
    "config": "k8s_allow",
    "env": "outage",
    "verdict": "holds",
    "distinct_states": 8951,
-   "seconds": 2.27
+   "seconds": 2.46
   },
   {
    "config": "k8s_allow",
    "env": "both",
    "verdict": "holds",
    "distinct_states": 22089,
-   "seconds": 4.06
+   "seconds": 4.39
   },
   {
    "config": "k8s_forbid",
    "env": "long_jobs",
    "verdict": "holds",
    "distinct_states": 1033,
-   "seconds": 0.98
+   "seconds": 1.08
   },
   {
    "config": "k8s_forbid",
    "env": "outage",
    "verdict": "holds",
    "distinct_states": 8537,
-   "seconds": 2.23
+   "seconds": 2.5
   },
   {
    "config": "k8s_forbid",
    "env": "both",
    "verdict": "holds",
    "distinct_states": 54810,
-   "seconds": 9.96
+   "seconds": 10.19
   },
   {
    "config": "k8s_forbid_deadline",
    "env": "long_jobs",
    "verdict": "holds",
    "distinct_states": 481,
-   "seconds": 0.93
+   "seconds": 0.96
   },
   {
    "config": "k8s_forbid_deadline",
    "env": "outage",
    "verdict": "holds",
    "distinct_states": 6432,
-   "seconds": 2.11
+   "seconds": 2.35
   },
   {
    "config": "k8s_forbid_deadline",
    "env": "both",
    "verdict": "holds",
    "distinct_states": 25152,
-   "seconds": 5.38
+   "seconds": 5.79
   },
   {
    "config": "k8s_replace",
    "env": "long_jobs",
    "verdict": "holds",
    "distinct_states": 190,
-   "seconds": 0.8
+   "seconds": 0.82
   },
   {
    "config": "k8s_replace",
    "env": "outage",
    "verdict": "holds",
    "distinct_states": 8712,
-   "seconds": 2.45
+   "seconds": 2.5
   },
   {
    "config": "k8s_replace",
    "env": "both",
    "verdict": "holds",
    "distinct_states": 96323,
-   "seconds": 16.65
+   "seconds": 17.99
   },
   {
    "config": "aps_default",
    "env": "long_jobs",
    "verdict": "holds",
    "distinct_states": 123,
-   "seconds": 0.9
+   "seconds": 0.84
   },
   {
    "config": "aps_default",
    "env": "outage",
    "verdict": "holds",
    "distinct_states": 2592,
-   "seconds": 1.85
+   "seconds": 1.63
   },
   {
    "config": "aps_default",
    "env": "both",
    "verdict": "holds",
    "distinct_states": 5140,
-   "seconds": 1.91
+   "seconds": 2.14
   },
   {
    "config": "aps_nograce",
    "env": "long_jobs",
    "verdict": "holds",
    "distinct_states": 123,
-   "seconds": 0.68
+   "seconds": 0.87
   },
   {
    "config": "aps_nograce",
    "env": "outage",
    "verdict": "holds",
    "distinct_states": 8624,
-   "seconds": 2.31
+   "seconds": 2.29
   },
   {
    "config": "aps_nograce",
    "env": "both",
    "verdict": "holds",
    "distinct_states": 30696,
-   "seconds": 4.63
+   "seconds": 5.06
   },
   {
    "config": "airflow_catchup_mar1",
    "env": "long_jobs",
    "verdict": "holds",
    "distinct_states": 1236,
-   "seconds": 1.03
+   "seconds": 1.06
   },
   {
    "config": "airflow_catchup_mar1",
    "env": "outage",
    "verdict": "holds",
    "distinct_states": 9329,
-   "seconds": 2.61
+   "seconds": 2.46
   },
   {
    "config": "airflow_catchup_mar1",
    "env": "both",
    "verdict": "holds",
    "distinct_states": 68131,
-   "seconds": 8.97
+   "seconds": 10.1
   },
   {
    "config": "airflow_catchup",
    "env": "long_jobs",
    "verdict": "holds",
    "distinct_states": 50,
-   "seconds": 0.69
+   "seconds": 0.75
   },
   {
    "config": "airflow_catchup",
    "env": "outage",
    "verdict": "holds",
    "distinct_states": 9299,
-   "seconds": 1.91
+   "seconds": 2.43
   },
   {
    "config": "airflow_catchup",
    "env": "both",
    "verdict": "holds",
    "distinct_states": 24507,
-   "seconds": 3.35
+   "seconds": 4.46
   },
   {
    "config": "airflow_nocatchup",
    "env": "long_jobs",
    "verdict": "holds",
    "distinct_states": 50,
-   "seconds": 0.64
+   "seconds": 0.85
   },
   {
    "config": "airflow_nocatchup",
    "env": "outage",
    "verdict": "holds",
    "distinct_states": 8951,
-   "seconds": 2.16
+   "seconds": 2.7
   },
   {
    "config": "airflow_nocatchup",
    "env": "both",
    "verdict": "holds",
    "distinct_states": 22089,
-   "seconds": 4.04
+   "seconds": 4.56
   },
   {
    "config": "temporal_skip",
    "env": "long_jobs",
    "verdict": "holds",
    "distinct_states": 123,
-   "seconds": 0.8
+   "seconds": 0.79
   },
   {
    "config": "temporal_skip",
    "env": "outage",
    "verdict": "holds",
    "distinct_states": 8766,
-   "seconds": 1.95
+   "seconds": 2.14
   },
   {
    "config": "temporal_skip",
    "env": "both",
    "verdict": "holds",
    "distinct_states": 34673,
-   "seconds": 3.77
+   "seconds": 4.28
   },
   {
    "config": "temporal_bufone",
    "env": "long_jobs",
    "verdict": "holds",
    "distinct_states": 1227,
-   "seconds": 1.0
+   "seconds": 0.99
   },
   {
    "config": "temporal_bufone",
    "env": "outage",
    "verdict": "holds",
    "distinct_states": 9336,
-   "seconds": 1.96
+   "seconds": 2.12
   },
   {
    "config": "temporal_bufone",
    "env": "both",
    "verdict": "holds",
    "distinct_states": 84554,
-   "seconds": 11.84
+   "seconds": 11.33
   },
   {
    "config": "temporal_bufall",
    "env": "long_jobs",
    "verdict": "holds",
    "distinct_states": 1236,
-   "seconds": 1.17
+   "seconds": 1.24
   },
   {
    "config": "temporal_bufall",
    "env": "outage",
    "verdict": "holds",
    "distinct_states": 9329,
-   "seconds": 2.1
+   "seconds": 2.71
   },
   {
    "config": "temporal_bufall",
    "env": "both",
    "verdict": "holds",
    "distinct_states": 68131,
-   "seconds": 9.29
+   "seconds": 11.74
   },
   {
    "config": "temporal_terminate",
    "env": "long_jobs",
    "verdict": "holds",
    "distinct_states": 190,
-   "seconds": 0.79
+   "seconds": 1.05
   },
   {
    "config": "temporal_terminate",
    "env": "outage",
    "verdict": "holds",
    "distinct_states": 8712,
-   "seconds": 2.3
+   "seconds": 2.57
   },
   {
    "config": "temporal_terminate",
    "env": "both",
    "verdict": "holds",
    "distinct_states": 96323,
-   "seconds": 12.43
+   "seconds": 14.48
   },
   {
    "config": "temporal_allowall",
    "env": "long_jobs",
    "verdict": "holds",
    "distinct_states": 50,
-   "seconds": 0.92
+   "seconds": 0.75
   },
   {
    "config": "temporal_allowall",
    "env": "outage",
    "verdict": "holds",
    "distinct_states": 9299,
-   "seconds": 2.76
+   "seconds": 2.31
   },
   {
    "config": "temporal_allowall",
    "env": "both",
    "verdict": "holds",
    "distinct_states": 24507,
-   "seconds": 3.84
+   "seconds": 4.54
   },
   {
    "config": "lifo_backfill",
    "env": "long_jobs",
    "verdict": "holds",
    "distinct_states": 1236,
-   "seconds": 0.98
+   "seconds": 1.26
   },
   {
    "config": "lifo_backfill",
    "env": "outage",
    "verdict": "holds",
    "distinct_states": 9329,
-   "seconds": 2.22
+   "seconds": 2.51
   },
   {
    "config": "lifo_backfill",
    "env": "both",
    "verdict": "holds",
    "distinct_states": 68131,
-   "seconds": 9.67
+   "seconds": 11.22
+  },
+  {
+   "config": "ab_nfb",
+   "env": "long_jobs",
+   "verdict": "holds",
+   "distinct_states": 1236,
+   "seconds": 1.17
+  },
+  {
+   "config": "ab_nfb",
+   "env": "outage",
+   "verdict": "holds",
+   "distinct_states": 9329,
+   "seconds": 2.56
+  },
+  {
+   "config": "ab_nfb",
+   "env": "both",
+   "verdict": "holds",
+   "distinct_states": 68131,
+   "seconds": 10.37
   }
  ]
 }

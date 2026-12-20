@@ -1350,6 +1350,81 @@
     "holds",
     null,
     68131
+   ],
+   "ab_nfb|long_jobs|NoOverlap": [
+    "holds",
+    null,
+    1236
+   ],
+   "ab_nfb|long_jobs|NoLoss": [
+    "holds",
+    null,
+    1236
+   ],
+   "ab_nfb|long_jobs|NoKill": [
+    "holds",
+    null,
+    1236
+   ],
+   "ab_nfb|long_jobs|BoundedLateness": [
+    "violated",
+    13,
+    65
+   ],
+   "ab_nfb|long_jobs|Freshness": [
+    "violated",
+    14,
+    88
+   ],
+   "ab_nfb|outage|NoOverlap": [
+    "holds",
+    null,
+    9329
+   ],
+   "ab_nfb|outage|NoLoss": [
+    "holds",
+    null,
+    9329
+   ],
+   "ab_nfb|outage|NoKill": [
+    "holds",
+    null,
+    9329
+   ],
+   "ab_nfb|outage|BoundedLateness": [
+    "violated",
+    9,
+    225
+   ],
+   "ab_nfb|outage|Freshness": [
+    "violated",
+    9,
+    233
+   ],
+   "ab_nfb|both|NoOverlap": [
+    "holds",
+    null,
+    68131
+   ],
+   "ab_nfb|both|NoLoss": [
+    "holds",
+    null,
+    68131
+   ],
+   "ab_nfb|both|NoKill": [
+    "holds",
+    null,
+    68131
+   ],
+   "ab_nfb|both|BoundedLateness": [
+    "violated",
+    9,
+    490
+   ],
+   "ab_nfb|both|Freshness": [
+    "violated",
+    9,
+    511
    ]
   },
   "full_states": {
@@ -1406,23 +1481,26 @@
    "temporal_allowall|both": 24507,
    "lifo_backfill|long_jobs": 1236,
    "lifo_backfill|outage": 9329,
-   "lifo_backfill|both": 68131
+   "lifo_backfill|both": 68131,
+   "ab_nfb|long_jobs": 1236,
+   "ab_nfb|outage": 9329,
+   "ab_nfb|both": 68131
   },
-  "total_runs": 270,
-  "total_seconds": 611.29,
+  "total_runs": 285,
+  "total_seconds": 730.83,
   "max_states": 96323,
   "configs_all5_under_outage": [],
-  "n_violated": 83,
+  "n_violated": 89,
   "max_cex": 15
  },
  "matrix_small": {
-  "total_runs": 270,
-  "total_seconds": 202.51,
+  "total_runs": 285,
+  "total_seconds": 231.36,
   "max_states": 588,
   "configs_all5_under_outage": [
    "lifo_backfill"
   ],
-  "n_violated": 77
+  "n_violated": 83
  },
  "sim": {
   "S1_healthy|cron": {
@@ -1664,6 +1742,20 @@
    "down_min": 14.25
   },
   "S1_healthy|lifo_backfill": {
+   "loss_mean": 0.0,
+   "loss_ci": [
+    0.0,
+    0.0
+   ],
+   "kill_mean": 0.0,
+   "late_mean": 0.015625,
+   "late_max": 70.0,
+   "stale_mean": 0.0,
+   "max_conc": 1,
+   "overlap_min": 0.0,
+   "down_min": 14.25
+  },
+  "S1_healthy|ab_nfb": {
    "loss_mean": 0.0,
    "loss_ci": [
     0.0,
@@ -1929,6 +2021,20 @@
    "overlap_min": 0.0,
    "down_min": 591.375
   },
+  "S2_unstable|ab_nfb": {
+   "loss_mean": 0.0,
+   "loss_ci": [
+    0.0,
+    0.0
+   ],
+   "kill_mean": 0.0,
+   "late_mean": 1.519965277777778,
+   "late_max": 485.0,
+   "stale_mean": 3.75,
+   "max_conc": 1,
+   "overlap_min": 0.0,
+   "down_min": 591.375
+  },
   "S3_overloaded|cron": {
    "loss_mean": 0.04861111111111112,
    "loss_ci": [
@@ -2180,6 +2286,169 @@
    "max_conc": 1,
    "overlap_min": 0.0,
    "down_min": 14.25
+  },
+  "S3_overloaded|ab_nfb": {
+   "loss_mean": 0.0,
+   "loss_ci": [
+    0.0,
+    0.0
+   ],
+   "kill_mean": 0.0,
+   "late_mean": 63.624981743259625,
+   "late_max": 735.0,
+   "stale_mean": 185.475,
+   "max_conc": 1,
+   "overlap_min": 0.0,
+   "down_min": 14.25
+  }
+ },
+ "sim_age": {
+  "S1_healthy|oldest-first (BufAll)": {
+   "late_mean": 0.016145833333333335,
+   "late_p99": 0.0,
+   "late_max": 60.0,
+   "stale": 0.025,
+   "dropped": 0
+  },
+  "S1_healthy|newest-first": {
+   "late_mean": 0.015625,
+   "late_p99": 0.0,
+   "late_max": 70.0,
+   "stale": 0.0,
+   "dropped": 0
+  },
+  "S1_healthy|AB-NFB, AGE = 1 h": {
+   "late_mean": 0.016145833333333335,
+   "late_p99": 0.0,
+   "late_max": 60.0,
+   "stale": 0.025,
+   "dropped": 0
+  },
+  "S1_healthy|AB-NFB, AGE = 2 h": {
+   "late_mean": 0.015625,
+   "late_p99": 0.0,
+   "late_max": 70.0,
+   "stale": 0.0,
+   "dropped": 0
+  },
+  "S1_healthy|AB-NFB, AGE = 4 h": {
+   "late_mean": 0.015625,
+   "late_p99": 0.0,
+   "late_max": 70.0,
+   "stale": 0.0,
+   "dropped": 0
+  },
+  "S1_healthy|AB-NFB, AGE = 8 h": {
+   "late_mean": 0.015625,
+   "late_p99": 0.0,
+   "late_max": 70.0,
+   "stale": 0.0,
+   "dropped": 0
+  },
+  "S1_healthy|AB-NFB, AGE = 24 h": {
+   "late_mean": 0.015625,
+   "late_p99": 0.0,
+   "late_max": 70.0,
+   "stale": 0.0,
+   "dropped": 0
+  },
+  "S2_unstable|oldest-first (BufAll)": {
+   "late_mean": 1.5203125,
+   "late_p99": 51.11124999999953,
+   "late_max": 485.0,
+   "stale": 5.725,
+   "dropped": 0
+  },
+  "S2_unstable|newest-first": {
+   "late_mean": 1.5213541666666663,
+   "late_p99": 45.39749999999947,
+   "late_max": 670.0,
+   "stale": 0.0,
+   "dropped": 0
+  },
+  "S2_unstable|AB-NFB, AGE = 1 h": {
+   "late_mean": 1.5203125,
+   "late_p99": 51.11124999999953,
+   "late_max": 485.0,
+   "stale": 5.725,
+   "dropped": 0
+  },
+  "S2_unstable|AB-NFB, AGE = 2 h": {
+   "late_mean": 1.519965277777778,
+   "late_p99": 49.83124999999956,
+   "late_max": 485.0,
+   "stale": 3.75,
+   "dropped": 0
+  },
+  "S2_unstable|AB-NFB, AGE = 4 h": {
+   "late_mean": 1.5241319444444446,
+   "late_p99": 47.77749999999958,
+   "late_max": 485.0,
+   "stale": 1.6,
+   "dropped": 0
+  },
+  "S2_unstable|AB-NFB, AGE = 8 h": {
+   "late_mean": 1.5256944444444442,
+   "late_p99": 45.903749999999434,
+   "late_max": 505.0,
+   "stale": 0.25,
+   "dropped": 0
+  },
+  "S2_unstable|AB-NFB, AGE = 24 h": {
+   "late_mean": 1.5213541666666663,
+   "late_p99": 45.39749999999947,
+   "late_max": 670.0,
+   "stale": 0.0,
+   "dropped": 0
+  },
+  "S3_overloaded|oldest-first (BufAll)": {
+   "late_mean": 63.67188067772404,
+   "late_p99": 312.97625,
+   "late_max": 735.0,
+   "stale": 268.85,
+   "dropped": 0
+  },
+  "S3_overloaded|newest-first": {
+   "late_mean": 63.111444612985395,
+   "late_p99": 1156.1912500000005,
+   "late_max": 12650.0,
+   "stale": 0.0,
+   "dropped": 0
+  },
+  "S3_overloaded|AB-NFB, AGE = 1 h": {
+   "late_mean": 63.67188067772404,
+   "late_p99": 312.97625,
+   "late_max": 735.0,
+   "stale": 268.85,
+   "dropped": 0
+  },
+  "S3_overloaded|AB-NFB, AGE = 2 h": {
+   "late_mean": 63.624981743259625,
+   "late_p99": 315.7812500000001,
+   "late_max": 735.0,
+   "stale": 185.475,
+   "dropped": 0
+  },
+  "S3_overloaded|AB-NFB, AGE = 4 h": {
+   "late_mean": 63.53353971301787,
+   "late_p99": 357.7437500000001,
+   "late_max": 735.0,
+   "stale": 106.125,
+   "dropped": 0
+  },
+  "S3_overloaded|AB-NFB, AGE = 8 h": {
+   "late_mean": 63.230503552495335,
+   "late_p99": 539.2837499999999,
+   "late_max": 800.0,
+   "stale": 49.125,
+   "dropped": 0
+  },
+  "S3_overloaded|AB-NFB, AGE = 24 h": {
+   "late_mean": 63.54577914198585,
+   "late_p99": 1166.3150000000003,
+   "late_max": 1690.0,
+   "stale": 10.125,
+   "dropped": 0
   }
  }
 }

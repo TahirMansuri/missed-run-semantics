@@ -1,0 +1,15 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{S2 unstable} & \multicolumn{3}{c}{S3 overloaded job}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Backfill order & p99 delay & max delay & stale & p99 delay & max delay & stale\\
+\midrule
+oldest-first (BufAll) & 51 & 485 & 5.7 & 313 & 735 & 268.9\\
+newest-first & 45 & 670 & 0.0 & 1156 & 12{,}650 & 0.0\\
+AB-NFB, AGE $=$ 1 h & 51 & 485 & 5.7 & 313 & 735 & 268.9\\
+AB-NFB, AGE $=$ 2 h & 50 & 485 & 3.8 & 316 & 735 & 185.5\\
+AB-NFB, AGE $=$ 4 h & 48 & 485 & 1.6 & 358 & 735 & 106.1\\
+AB-NFB, AGE $=$ 8 h & 46 & 505 & 0.2 & 539 & 800 & 49.1\\
+AB-NFB, AGE $=$ 24 h & 45 & 670 & 0.0 & 1166 & 1{,}690 & 10.1\\
+\bottomrule
+\end{tabular}

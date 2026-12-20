@@ -13,7 +13,7 @@ for name, _, catch, overlap, w in M["meta"]["configs"]:
         if not full:
             continue
         tlc = max(full)
-        py = len(reachable(Params(H, P, D, OD, w, catch, overlap)))
+        py = len(reachable(Params(H, P, D, OD, w, catch, overlap, 2 * P)))
         out.append({"config": name, "env": ename, "tlc": tlc, "python": py, "match": tlc == py})
         ok &= tlc == py
         print(f"{name:22s} {ename:10s} TLC={tlc:6d} py={py:6d} {'OK' if tlc==py else 'MISMATCH'}")

@@ -10,7 +10,7 @@ rows, ok = [], True
 for r in F["rows"]:
     _, H, P, D, OD = envs[r["env"]]
     _, _, catch, ov, w = cfg[r["config"]]
-    py = len(reachable(Params(H, P, D, OD, w, catch, ov)))
+    py = len(reachable(Params(H, P, D, OD, w, catch, ov, 2 * P)))
     rows.append({"config": r["config"], "env": r["env"], "tlc": r["distinct_states"], "python": py, "match": py == r["distinct_states"]})
     ok &= py == r["distinct_states"]
 json.dump({"all_match": ok, "rows": rows, "max_states": max(x["tlc"] for x in rows),

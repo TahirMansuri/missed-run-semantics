@@ -378,8 +378,29 @@
    "tlc": 68131,
    "python": 68131,
    "match": true
+  },
+  {
+   "config": "ab_nfb",
+   "env": "long_jobs",
+   "tlc": 1236,
+   "python": 1236,
+   "match": true
+  },
+  {
+   "config": "ab_nfb",
+   "env": "outage",
+   "tlc": 9329,
+   "python": 9329,
+   "match": true
+  },
+  {
+   "config": "ab_nfb",
+   "env": "both",
+   "tlc": 68131,
+   "python": 68131,
+   "match": true
   }
  ],
  "max_states": 96323,
- "total_states": 913429
+ "total_states": 992125
 }

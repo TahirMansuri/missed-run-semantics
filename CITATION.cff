@@ -4,7 +4,7 @@ title: "What Happens to a Missed Run? Replication package"
 authors:
   - family-names: Mansuri
     given-names: Tahir Husen Najir
-version: 1.0.0
+version: 1.1.0
 date-released: 2026-12-20
 license: MIT
 repository-code: "https://github.com/TahirMansuri/missed-run-semantics"

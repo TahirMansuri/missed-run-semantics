@@ -52,3 +52,6 @@ temporal_allowall both 24507
 lifo_backfill long_jobs 1236
 lifo_backfill outage 9329
 lifo_backfill both 68131
+ab_nfb long_jobs 1236
+ab_nfb outage 9329
+ab_nfb both 68131

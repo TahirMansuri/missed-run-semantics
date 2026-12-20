@@ -1,0 +1,405 @@
+{
+ "set": "main",
+ "all_identical": true,
+ "rows": [
+  {
+   "config": "cron",
+   "env": "long_jobs",
+   "tlc": 50,
+   "python": 50,
+   "identical_sets": true
+  },
+  {
+   "config": "cron",
+   "env": "outage",
+   "tlc": 2592,
+   "python": 2592,
+   "identical_sets": true
+  },
+  {
+   "config": "cron",
+   "env": "both",
+   "tlc": 4637,
+   "python": 4637,
+   "identical_sets": true
+  },
+  {
+   "config": "systemd",
+   "env": "long_jobs",
+   "tlc": 123,
+   "python": 123,
+   "identical_sets": true
+  },
+  {
+   "config": "systemd",
+   "env": "outage",
+   "tlc": 2592,
+   "python": 2592,
+   "identical_sets": true
+  },
+  {
+   "config": "systemd",
+   "env": "both",
+   "tlc": 5140,
+   "python": 5140,
+   "identical_sets": true
+  },
+  {
+   "config": "systemd_persist",
+   "env": "long_jobs",
+   "tlc": 123,
+   "python": 123,
+   "identical_sets": true
+  },
+  {
+   "config": "systemd_persist",
+   "env": "outage",
+   "tlc": 8624,
+   "python": 8624,
+   "identical_sets": true
+  },
+  {
+   "config": "systemd_persist",
+   "env": "both",
+   "tlc": 30696,
+   "python": 30696,
+   "identical_sets": true
+  },
+  {
+   "config": "k8s_allow",
+   "env": "long_jobs",
+   "tlc": 50,
+   "python": 50,
+   "identical_sets": true
+  },
+  {
+   "config": "k8s_allow",
+   "env": "outage",
+   "tlc": 8951,
+   "python": 8951,
+   "identical_sets": true
+  },
+  {
+   "config": "k8s_allow",
+   "env": "both",
+   "tlc": 22089,
+   "python": 22089,
+   "identical_sets": true
+  },
+  {
+   "config": "k8s_forbid",
+   "env": "long_jobs",
+   "tlc": 1033,
+   "python": 1033,
+   "identical_sets": true
+  },
+  {
+   "config": "k8s_forbid",
+   "env": "outage",
+   "tlc": 8537,
+   "python": 8537,
+   "identical_sets": true
+  },
+  {
+   "config": "k8s_forbid",
+   "env": "both",
+   "tlc": 54810,
+   "python": 54810,
+   "identical_sets": true
+  },
+  {
+   "config": "k8s_forbid_deadline",
+   "env": "long_jobs",
+   "tlc": 481,
+   "python": 481,
+   "identical_sets": true
+  },
+  {
+   "config": "k8s_forbid_deadline",
+   "env": "outage",
+   "tlc": 6432,
+   "python": 6432,
+   "identical_sets": true
+  },
+  {
+   "config": "k8s_forbid_deadline",
+   "env": "both",
+   "tlc": 25152,
+   "python": 25152,
+   "identical_sets": true
+  },
+  {
+   "config": "k8s_replace",
+   "env": "long_jobs",
+   "tlc": 190,
+   "python": 190,
+   "identical_sets": true
+  },
+  {
+   "config": "k8s_replace",
+   "env": "outage",
+   "tlc": 8712,
+   "python": 8712,
+   "identical_sets": true
+  },
+  {
+   "config": "k8s_replace",
+   "env": "both",
+   "tlc": 96323,
+   "python": 96323,
+   "identical_sets": true
+  },
+  {
+   "config": "aps_default",
+   "env": "long_jobs",
+   "tlc": 123,
+   "python": 123,
+   "identical_sets": true
+  },
+  {
+   "config": "aps_default",
+   "env": "outage",
+   "tlc": 2592,
+   "python": 2592,
+   "identical_sets": true
+  },
+  {
+   "config": "aps_default",
+   "env": "both",
+   "tlc": 5140,
+   "python": 5140,
+   "identical_sets": true
+  },
+  {
+   "config": "aps_nograce",
+   "env": "long_jobs",
+   "tlc": 123,
+   "python": 123,
+   "identical_sets": true
+  },
+  {
+   "config": "aps_nograce",
+   "env": "outage",
+   "tlc": 8624,
+   "python": 8624,
+   "identical_sets": true
+  },
+  {
+   "config": "aps_nograce",
+   "env": "both",
+   "tlc": 30696,
+   "python": 30696,
+   "identical_sets": true
+  },
+  {
+   "config": "airflow_catchup_mar1",
+   "env": "long_jobs",
+   "tlc": 1236,
+   "python": 1236,
+   "identical_sets": true
+  },
+  {
+   "config": "airflow_catchup_mar1",
+   "env": "outage",
+   "tlc": 9329,
+   "python": 9329,
+   "identical_sets": true
+  },
+  {
+   "config": "airflow_catchup_mar1",
+   "env": "both",
+   "tlc": 68131,
+   "python": 68131,
+   "identical_sets": true
+  },
+  {
+   "config": "airflow_catchup",
+   "env": "long_jobs",
+   "tlc": 50,
+   "python": 50,
+   "identical_sets": true
+  },
+  {
+   "config": "airflow_catchup",
+   "env": "outage",
+   "tlc": 9299,
+   "python": 9299,
+   "identical_sets": true
+  },
+  {
+   "config": "airflow_catchup",
+   "env": "both",
+   "tlc": 24507,
+   "python": 24507,
+   "identical_sets": true
+  },
+  {
+   "config": "airflow_nocatchup",
+   "env": "long_jobs",
+   "tlc": 50,
+   "python": 50,
+   "identical_sets": true
+  },
+  {
+   "config": "airflow_nocatchup",
+   "env": "outage",
+   "tlc": 8951,
+   "python": 8951,
+   "identical_sets": true
+  },
+  {
+   "config": "airflow_nocatchup",
+   "env": "both",
+   "tlc": 22089,
+   "python": 22089,
+   "identical_sets": true
+  },
+  {
+   "config": "temporal_skip",
+   "env": "long_jobs",
+   "tlc": 123,
+   "python": 123,
+   "identical_sets": true
+  },
+  {
+   "config": "temporal_skip",
+   "env": "outage",
+   "tlc": 8766,
+   "python": 8766,
+   "identical_sets": true
+  },
+  {
+   "config": "temporal_skip",
+   "env": "both",
+   "tlc": 34673,
+   "python": 34673,
+   "identical_sets": true
+  },
+  {
+   "config": "temporal_bufone",
+   "env": "long_jobs",
+   "tlc": 1227,
+   "python": 1227,
+   "identical_sets": true
+  },
+  {
+   "config": "temporal_bufone",
+   "env": "outage",
+   "tlc": 9336,
+   "python": 9336,
+   "identical_sets": true
+  },
+  {
+   "config": "temporal_bufone",
+   "env": "both",
+   "tlc": 84554,
+   "python": 84554,
+   "identical_sets": true
+  },
+  {
+   "config": "temporal_bufall",
+   "env": "long_jobs",
+   "tlc": 1236,
+   "python": 1236,
+   "identical_sets": true
+  },
+  {
+   "config": "temporal_bufall",
+   "env": "outage",
+   "tlc": 9329,
+   "python": 9329,
+   "identical_sets": true
+  },
+  {
+   "config": "temporal_bufall",
+   "env": "both",
+   "tlc": 68131,
+   "python": 68131,
+   "identical_sets": true
+  },
+  {
+   "config": "temporal_terminate",
+   "env": "long_jobs",
+   "tlc": 190,
+   "python": 190,
+   "identical_sets": true
+  },
+  {
+   "config": "temporal_terminate",
+   "env": "outage",
+   "tlc": 8712,
+   "python": 8712,
+   "identical_sets": true
+  },
+  {
+   "config": "temporal_terminate",
+   "env": "both",
+   "tlc": 96323,
+   "python": 96323,
+   "identical_sets": true
+  },
+  {
+   "config": "temporal_allowall",
+   "env": "long_jobs",
+   "tlc": 50,
+   "python": 50,
+   "identical_sets": true
+  },
+  {
+   "config": "temporal_allowall",
+   "env": "outage",
+   "tlc": 9299,
+   "python": 9299,
+   "identical_sets": true
+  },
+  {
+   "config": "temporal_allowall",
+   "env": "both",
+   "tlc": 24507,
+   "python": 24507,
+   "identical_sets": true
+  },
+  {
+   "config": "lifo_backfill",
+   "env": "long_jobs",
+   "tlc": 1236,
+   "python": 1236,
+   "identical_sets": true
+  },
+  {
+   "config": "lifo_backfill",
+   "env": "outage",
+   "tlc": 9329,
+   "python": 9329,
+   "identical_sets": true
+  },
+  {
+   "config": "lifo_backfill",
+   "env": "both",
+   "tlc": 68131,
+   "python": 68131,
+   "identical_sets": true
+  },
+  {
+   "config": "ab_nfb",
+   "env": "long_jobs",
+   "tlc": 1236,
+   "python": 1236,
+   "identical_sets": true
+  },
+  {
+   "config": "ab_nfb",
+   "env": "outage",
+   "tlc": 9329,
+   "python": 9329,
+   "identical_sets": true
+  },
+  {
+   "config": "ab_nfb",
+   "env": "both",
+   "tlc": 68131,
+   "python": 68131,
+   "identical_sets": true
+  }
+ ]
+}

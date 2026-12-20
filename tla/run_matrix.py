@@ -30,6 +30,7 @@ CONFIGS = [
     ("temporal_terminate",   "Temporal Schedule, TerminateOther",        "All",    "Replace",      INF),
     ("temporal_allowall",    "Temporal Schedule, AllowAll",              "All",    "Allow",        INF),
     ("lifo_backfill",        "Hypothetical: catch up all, newest first, no overlap", "All", "BufAllLIFO", INF),
+    ("ab_nfb",               "Proposed: age-bounded newest-first backfill (AGE = 2 periods)", "All", "BufAllAged", INF),
 ]
 ENV_SETS = {  # name, H, P, D, OD
     "small": [("long_jobs", 8, 2, 3, 0), ("outage", 8, 2, 1, 3), ("both", 8, 2, 3, 3)],
@@ -52,6 +53,7 @@ CONSTANTS H = {H}
           W = {w}
           INF = {INF}
           L = {P}
+          AGE = {2 * P}
           CATCH = "{catch}"
           OVERLAP = "{overlap}"
 INVARIANT TypeOK

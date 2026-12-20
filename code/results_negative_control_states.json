@@ -1,0 +1,50 @@
+[
+ {
+  "env": "long_jobs",
+  "python_policy": "BufAllLIFO",
+  "tlc_states": 43,
+  "python_states": 43,
+  "same_count": true,
+  "identical_sets": false
+ },
+ {
+  "env": "long_jobs",
+  "python_policy": "BufAll",
+  "tlc_states": 43,
+  "python_states": 43,
+  "same_count": true,
+  "identical_sets": false
+ },
+ {
+  "env": "outage",
+  "python_policy": "BufAllLIFO",
+  "tlc_states": 227,
+  "python_states": 227,
+  "same_count": true,
+  "identical_sets": false
+ },
+ {
+  "env": "outage",
+  "python_policy": "BufAll",
+  "tlc_states": 227,
+  "python_states": 227,
+  "same_count": true,
+  "identical_sets": false
+ },
+ {
+  "env": "both",
+  "python_policy": "BufAllLIFO",
+  "tlc_states": 508,
+  "python_states": 508,
+  "same_count": true,
+  "identical_sets": false
+ },
+ {
+  "env": "both",
+  "python_policy": "BufAll",
+  "tlc_states": 508,
+  "python_states": 508,
+  "same_count": true,
+  "identical_sets": false
+ }
+]

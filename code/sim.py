@@ -12,7 +12,7 @@ from model import Params, run_trace, all_traces, INF
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def decide(ov, Q, busy):
+def decide(ov, Q, busy, tick=0, age=0):
     n = len(Q)
     if ov == "Allow":
         return list(Q), [], False
@@ -28,12 +28,18 @@ def decide(ov, Q, busy):
         return ([Q[0]], Q[1:], False) if not busy else ([], list(Q), False)
     if ov == "BufAllLIFO":
         return ([Q[-1]], list(Q[:-1]), False) if not busy else ([], list(Q), False)
+    if ov == "BufAllAged":
+        if busy:
+            return [], list(Q), False
+        if tick - Q[0] >= age:
+            return [Q[0]], list(Q[1:]), False
+        return [Q[-1]], list(Q[:-1]), False
     if ov == "Replace":
         return [Q[-1]], [], busy
     raise ValueError(ov)
 
 
-def fast_trace(P, H, catch, ov, W, down, dur):
+def fast_trace(P, H, catch, ov, W, down, dur, age=0):
     """down: boolean array indexed by tick (1..H); dur: function nominal->ticks.
     Returns dict with per-nominal outcome codes and start ticks."""
     nnom = H // P
@@ -60,7 +66,7 @@ def fast_trace(P, H, catch, ov, W, down, dur):
             C0 = U
         Q0 = buf + C0
         Q = [t for t in Q0 if n - t <= W]
-        st, keep, kill = decide(ov, Q, bool(run))
+        st, keep, kill = decide(ov, Q, bool(run), n, age)
         sts, kp = set(st), set(keep)
         for t in U:
             if t not in C0:
@@ -92,13 +98,13 @@ def check_equivalence():
     H, P, D, MAXD = 8, 2, 3, 3
     total = 0
     for name, _, catch, ov, W in CONFIGS:
-        p = Params(H, P, D, MAXD, W, catch, ov)
+        p = Params(H, P, D, MAXD, W, catch, ov, 2 * P)
         for dset, durs in all_traces(p, MAXD):
             ref = run_trace(p, dset, durs)
             down = [False] * (H + 1)
             for d in dset:
                 down[d] = True
-            status, start_at, *_ = fast_trace(P, H, catch, ov, W, down, lambda t: durs[t])
+            status, start_at, *_ = fast_trace(P, H, catch, ov, W, down, lambda t: durs[t], 2 * P)
             code = {"wait": 0, "start": 1, "drop": 2, "kill": 3}
             for t, v in ref.items():
                 assert status[t // P] == code[v[0]], (name, dset, durs, t, v)
@@ -135,6 +141,31 @@ def make_env(sc, rng):
     return down, durs
 
 
+AGE_PERIODS = [1, 2, 4, 8, 24]
+
+
+def age_sweep():
+    """AB-NFB with different age thresholds vs newest-first and oldest-first, same seeds."""
+    variants = [("oldest-first (BufAll)", "BufAll", 0), ("newest-first", "BufAllLIFO", 0)] + \
+               [(f"AB-NFB, AGE = {a} h", "BufAllAged", a * P) for a in AGE_PERIODS]
+    rows = []
+    for scn, sc in SCENARIOS.items():
+        for seed in range(SEEDS):
+            rng = np.random.default_rng(1000 + seed)
+            down, durs = make_env(sc, rng)
+            for label, ov, age in variants:
+                status, start_at, stale, maxc, _ = fast_trace(P, H, "All", ov, 10 ** 9, down, lambda t: int(durs[t // P]), age)
+                noms = np.arange(1, H // P + 1)
+                st = status[1:]
+                late = (start_at[1:][st == 1] - noms[st == 1] * P) * TICK_MIN
+                rows.append(dict(scenario=scn, seed=seed, variant=label, started=int((st == 1).sum()),
+                                 pending=int((st == 0).sum()), dropped=int((st == 2).sum()),
+                                 late_mean=float(late.mean()), late_p99=float(np.percentile(late, 99)),
+                                 late_max=float(late.max()), stale=int(stale), max_conc=int(maxc)))
+    json.dump({"age_periods": AGE_PERIODS, "variants": [v[0] for v in variants], "rows": rows},
+              open(os.path.join(HERE, "results_sim_age.json"), "w"), indent=0)
+
+
 def main():
     from tla_configs import CONFIGS
     t0 = time.time()
@@ -147,7 +178,7 @@ def main():
             rng = np.random.default_rng(1000 + seed)
             down, durs = make_env(sc, rng)
             for name, _, catch, ov, W in CONFIGS:
-                status, start_at, stale, maxc, conct = fast_trace(P, H, catch, ov, W_MAP[W], down, lambda t: int(durs[t // P]))
+                status, start_at, stale, maxc, conct = fast_trace(P, H, catch, ov, W_MAP[W], down, lambda t: int(durs[t // P]), 2 * P)
                 noms = np.arange(1, H // P + 1)
                 st = status[1:]
                 late = (start_at[1:][st == 1] - noms[st == 1] * P) * TICK_MIN
@@ -160,6 +191,7 @@ def main():
                                  stale=int(stale), max_conc=int(maxc), overlap_min=int(conct) * TICK_MIN,
                                  down_min=int(down.sum()) * TICK_MIN))
         print(scn, "done", round(time.time() - t0, 1), "s", flush=True)
+    age_sweep()
     json.dump({"tick_min": TICK_MIN, "P": P, "days": DAYS, "seeds": SEEDS, "scenarios": SCENARIOS,
                "equivalence_traces": n_eq, "rows": rows},
               open(os.path.join(HERE, "results_sim.json"), "w"), indent=0)

@@ -20,13 +20,14 @@ class Params:
     W: int
     CATCH: str
     OVERLAP: str
+    AGE: int = 0          # only used by BufAllAged (AB-NFB)
 
     @property
     def nom(self):
         return tuple(t for t in range(1, self.H + 1) if t % self.P == 0)
 
 
-def decide(overlap, Q, busy):
+def decide(overlap, Q, busy, tick=0, age=0):
     """Return (start:set, keep:tuple, kill:bool). Q is an ordered tuple."""
     n = len(Q)
     if overlap == "Allow":
@@ -51,6 +52,12 @@ def decide(overlap, Q, busy):
         if not busy:
             return {Q[-1]}, tuple(Q[:-1]), False
         return set(), tuple(Q), False
+    if overlap == "BufAllAged":
+        if busy:
+            return set(), tuple(Q), False
+        if tick - Q[0] >= age:
+            return {Q[0]}, tuple(Q[1:]), False
+        return {Q[-1]}, tuple(Q[:-1]), False
     if overlap == "Replace":
         return {Q[-1]}, (), busy
     raise ValueError(overlap)
@@ -68,7 +75,7 @@ def process(p, lastProc, buf, run, n):
         C0 = set(U)
     Q0 = tuple(buf) + tuple(sorted(C0))
     Q = tuple(t for t in Q0 if n - t <= p.W)
-    start, keep, kill = decide(p.OVERLAP, Q, bool(run))
+    start, keep, kill = decide(p.OVERLAP, Q, bool(run), n, p.AGE)
     dropped = (U - C0) | (set(Q0) - (start | set(keep)))
     killed = {t for (t, s) in run} if kill else set()
     stale = any(y > x for x in start for y in (U | set(buf)) - start)

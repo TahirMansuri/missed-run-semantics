@@ -7,7 +7,7 @@
 (* Each real scheduler configuration is an instance of three constants:   *)
 (*   CATCH   in {"None","Latest","All"}   what happens to missed times     *)
 (*   OVERLAP in {"Allow","Skip","BufOneFirst","BufOneLatest","BufAll",    *)
-(*               "BufAllLIFO","Replace"}  what happens on overlap          *)
+(*               "BufAllLIFO","BufAllAged","Replace"}  on overlap        *)
 (*   W       starting deadline in ticks (INF = no deadline)                *)
 (* The mapping from products to constants is derived from their source    *)
 (* code and documentation (see paper, Table 2).                            *)
@@ -21,7 +21,8 @@ CONSTANTS H,        \* horizon in ticks
           W,        \* starting deadline in ticks
           INF,      \* a number larger than H, used for "no deadline"
           CATCH, OVERLAP,
-          L         \* lateness bound used by property BoundedLateness
+          L,        \* lateness bound used by property BoundedLateness
+          AGE       \* age threshold of the age-bounded newest-first policy (ticks)
 
 Nom == {t \in 1..H : t % P = 0}
 
@@ -53,7 +54,7 @@ Finish == \E r \in run : /\ now > r.s
 (* Overlap decision: given the ordered candidate queue Q and whether a    *)
 (* run is active, return which times start, which stay buffered, and      *)
 (* whether the active run is terminated.                                  *)
-Decide(Q, busy) ==
+Decide(Q, busy, tick) ==
   LET n == Len(Q) IN
   CASE OVERLAP = "Allow" ->
          [start |-> Range(Q), keep |-> << >>, kill |-> FALSE]
@@ -81,6 +82,13 @@ Decide(Q, busy) ==
          ELSE IF ~busy
               THEN [start |-> {Last(Q)}, keep |-> SubSeq(Q, 1, n - 1), kill |-> FALSE]
               ELSE [start |-> {}, keep |-> Q, kill |-> FALSE]
+    [] OVERLAP = "BufAllAged" ->      \* proposed AB-NFB: newest first, but oldest first
+                                      \* once the oldest waiting time is AGE ticks old
+         IF n = 0 THEN [start |-> {}, keep |-> << >>, kill |-> FALSE]
+         ELSE IF busy THEN [start |-> {}, keep |-> Q, kill |-> FALSE]
+         ELSE IF tick - Head(Q) >= AGE
+              THEN [start |-> {Head(Q)}, keep |-> Tail(Q), kill |-> FALSE]
+              ELSE [start |-> {Last(Q)}, keep |-> SubSeq(Q, 1, n - 1), kill |-> FALSE]
     [] OVERLAP = "Replace" ->
          IF n = 0 THEN [start |-> {}, keep |-> << >>, kill |-> FALSE]
          ELSE [start |-> {Last(Q)}, keep |-> << >>, kill |-> busy]
@@ -104,7 +112,7 @@ Tick(up) ==
                     [] CATCH = "All"    -> U
            Q0  == buf \o SortSeq(C0)
            Q   == SelectSeq(Q0, LAMBDA t : n - t <= W)
-           dec == Decide(Q, run # {})
+           dec == Decide(Q, run # {}, n)
            dropped == (U \ C0) \cup (Range(Q0) \ (dec.start \cup Range(dec.keep)))
            killed  == IF dec.kill THEN {r.t : r \in run} ELSE {}
        IN

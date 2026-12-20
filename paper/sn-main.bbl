@@ -1,6 +1,6 @@
 %% BioMed_Central_Bib_Style_v1.01
 
-\begin{thebibliography}{31}
+\begin{thebibliography}{29}
 % BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
 \ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
 \ifx \binits  \undefined \def \binits#1{#1}\fi
@@ -44,52 +44,6 @@
 \csname PreBibitemsHook\endcsname
 
 %%% 1
-\bibitem[\protect\citeauthoryear{Gunawi et~al.}{2014}]{gunawi2014}
-\begin{bchapter}
-\bauthor{\bsnm{Gunawi}, \binits{H.S.}},
-\bauthor{\bsnm{Hao}, \binits{M.}},
-\bauthor{\bsnm{Leesatapornwongsa}, \binits{T.}},
-\bauthor{\bsnm{Patana-anake}, \binits{T.}},
-\bauthor{\bsnm{Do}, \binits{T.}},
-\bauthor{\bsnm{Adityatama}, \binits{J.}},
-\bauthor{\bsnm{Eliazar}, \binits{K.J.}},
-\bauthor{\bsnm{Laksono}, \binits{A.}},
-\bauthor{\bsnm{Lukman}, \binits{J.F.}},
-\bauthor{\bsnm{Martin}, \binits{V.}},
-\bauthor{\bsnm{Satria}, \binits{A.D.}}:
-\bctitle{What bugs live in the cloud? {A} study of 3000+ issues in cloud
-  systems}.
-In: \bbtitle{Proceedings of the ACM Symposium on Cloud Computing (SoCC '14)},
-pp. \bfpage{1}--\blpage{14}.
-\bpublisher{ACM},
-\blocation{Seattle, WA}
-(\byear{2014}).
-\doiurl{10.1145/2670979.2670986}
-\end{bchapter}
-\endbibitem
-
-%%% 2
-\bibitem[\protect\citeauthoryear{Gunawi et~al.}{2016}]{gunawi2016}
-\begin{bchapter}
-\bauthor{\bsnm{Gunawi}, \binits{H.S.}},
-\bauthor{\bsnm{Hao}, \binits{M.}},
-\bauthor{\bsnm{Suminto}, \binits{R.O.}},
-\bauthor{\bsnm{Laksono}, \binits{A.}},
-\bauthor{\bsnm{Satria}, \binits{A.D.}},
-\bauthor{\bsnm{Adityatama}, \binits{J.}},
-\bauthor{\bsnm{Eliazar}, \binits{K.J.}}:
-\bctitle{Why does the cloud stop computing? {Lessons} from hundreds of service
-  outages}.
-In: \bbtitle{Proceedings of the Seventh ACM Symposium on Cloud Computing (SoCC
-  '16)}.
-\bpublisher{ACM},
-\blocation{Santa Clara, CA}
-(\byear{2016}).
-\doiurl{10.1145/2987550.2987583}
-\end{bchapter}
-\endbibitem
-
-%%% 3
 \bibitem[\protect\citeauthoryear{Liu and Layland}{1973}]{liu1973}
 \begin{barticle}
 \bauthor{\bsnm{Liu}, \binits{C.L.}},
@@ -104,7 +58,7 @@ In: \bbtitle{Proceedings of the Seventh ACM Symposium on Cloud Computing (SoCC
 \end{barticle}
 \endbibitem
 
-%%% 4
+%%% 2
 \bibitem[\protect\citeauthoryear{Koren and Shasha}{1995}]{koren1995}
 \begin{bchapter}
 \bauthor{\bsnm{Koren}, \binits{G.}},
@@ -120,7 +74,7 @@ pp. \bfpage{110}--\blpage{117}.
 \end{bchapter}
 \endbibitem
 
-%%% 5
+%%% 3
 \bibitem[\protect\citeauthoryear{Hamdaoui and Ramanathan}{1995}]{hamdaoui1995}
 \begin{barticle}
 \bauthor{\bsnm{Hamdaoui}, \binits{M.}},
@@ -135,7 +89,7 @@ pp. \bfpage{110}--\blpage{117}.
 \end{barticle}
 \endbibitem
 
-%%% 6
+%%% 4
 \bibitem[\protect\citeauthoryear{Bernat et~al.}{2001}]{bernat2001}
 \begin{barticle}
 \bauthor{\bsnm{Bernat}, \binits{G.}},
@@ -150,7 +104,7 @@ pp. \bfpage{110}--\blpage{117}.
 \end{barticle}
 \endbibitem
 
-%%% 7
+%%% 5
 \bibitem[\protect\citeauthoryear{Verma et~al.}{2015}]{verma2015}
 \begin{bchapter}
 \bauthor{\bsnm{Verma}, \binits{A.}},
@@ -169,7 +123,7 @@ In: \bbtitle{Proceedings of the Tenth European Conference on Computer Systems
 \end{bchapter}
 \endbibitem
 
-%%% 8
+%%% 6
 \bibitem[\protect\citeauthoryear{Burns et~al.}{2016}]{burns2016}
 \begin{barticle}
 \bauthor{\bsnm{Burns}, \binits{B.}},
@@ -186,7 +140,7 @@ In: \bbtitle{Proceedings of the Tenth European Conference on Computer Systems
 \end{barticle}
 \endbibitem
 
-%%% 9
+%%% 7
 \bibitem[\protect\citeauthoryear{Sun et~al.}{2022}]{sun2022sieve}
 \begin{bchapter}
 \bauthor{\bsnm{Sun}, \binits{X.}},
@@ -207,7 +161,7 @@ pp. \bfpage{143}--\blpage{159}.
 \end{bchapter}
 \endbibitem
 
-%%% 10
+%%% 8
 \bibitem[\protect\citeauthoryear{Gu et~al.}{2023}]{gu2023acto}
 \begin{bchapter}
 \bauthor{\bsnm{Gu}, \binits{J.T.}},
@@ -229,7 +183,7 @@ In: \bbtitle{Proceedings of the 29th ACM Symposium on Operating Systems
 \end{bchapter}
 \endbibitem
 
-%%% 11
+%%% 9
 \bibitem[\protect\citeauthoryear{Sun et~al.}{2024}]{sun2024anvil}
 \begin{bchapter}
 \bauthor{\bsnm{Sun}, \binits{X.}},
@@ -253,7 +207,7 @@ pp. \bfpage{649}--\blpage{666}.
 \end{bchapter}
 \endbibitem
 
-%%% 12
+%%% 10
 \bibitem[\protect\citeauthoryear{Liu et~al.}{2024}]{liu2024kivi}
 \begin{bchapter}
 \bauthor{\bsnm{Liu}, \binits{B.}},
@@ -268,7 +222,7 @@ In: \bbtitle{2024 USENIX Annual Technical Conference (USENIX ATC 24)}.
 \end{bchapter}
 \endbibitem
 
-%%% 13
+%%% 11
 \bibitem[\protect\citeauthoryear{Sila{\c{s}} and
   Cr{\u{a}}ciun}{2026}]{silas2026}
 \begin{botherref}
@@ -281,7 +235,7 @@ arXiv preprint arXiv:2609.34881
 \end{botherref}
 \endbibitem
 
-%%% 14
+%%% 12
 \bibitem[\protect\citeauthoryear{Lamport}{2002}]{lamport2002}
 \begin{bbook}
 \bauthor{\bsnm{Lamport}, \binits{L.}}:
@@ -293,7 +247,7 @@ arXiv preprint arXiv:2609.34881
 \end{bbook}
 \endbibitem
 
-%%% 15
+%%% 13
 \bibitem[\protect\citeauthoryear{Yu et~al.}{1999}]{yu1999}
 \begin{bchapter}
 \bauthor{\bsnm{Yu}, \binits{Y.}},
@@ -311,7 +265,7 @@ pp. \bfpage{54}--\blpage{66}.
 \end{bchapter}
 \endbibitem
 
-%%% 16
+%%% 14
 \bibitem[\protect\citeauthoryear{Newcombe et~al.}{2015}]{newcombe2015}
 \begin{barticle}
 \bauthor{\bsnm{Newcombe}, \binits{C.}},
@@ -329,7 +283,7 @@ pp. \bfpage{54}--\blpage{66}.
 \end{barticle}
 \endbibitem
 
-%%% 17
+%%% 15
 \bibitem[\protect\citeauthoryear{Konnov et~al.}{2022}]{konnov2022}
 \begin{bchapter}
 \bauthor{\bsnm{Konnov}, \binits{I.}},
@@ -348,7 +302,7 @@ pp. \bfpage{88}--\blpage{105}.
 \end{bchapter}
 \endbibitem
 
-%%% 18
+%%% 16
 \bibitem[\protect\citeauthoryear{Cirstea et~al.}{2024}]{cirstea2024}
 \begin{bchapter}
 \bauthor{\bsnm{Cirstea}, \binits{H.}},
@@ -367,7 +321,7 @@ pp. \bfpage{126}--\blpage{143}.
 \end{bchapter}
 \endbibitem
 
-%%% 19
+%%% 17
 \bibitem[\protect\citeauthoryear{Howard et~al.}{2025}]{howard2025}
 \begin{bchapter}
 \bauthor{\bsnm{Howard}, \binits{H.}},
@@ -384,7 +338,7 @@ In: \bbtitle{22nd USENIX Symposium on Networked Systems Design and
 \end{bchapter}
 \endbibitem
 
-%%% 20
+%%% 18
 \bibitem[\protect\citeauthoryear{Utting et~al.}{2012}]{utting2012}
 \begin{barticle}
 \bauthor{\bsnm{Utting}, \binits{M.}},
@@ -399,7 +353,7 @@ In: \bbtitle{22nd USENIX Symposium on Networked Systems Design and
 \end{barticle}
 \endbibitem
 
-%%% 21
+%%% 19
 \bibitem[\protect\citeauthoryear{Jia and Harman}{2011}]{jia2011}
 \begin{barticle}
 \bauthor{\bsnm{Jia}, \binits{Y.}},
@@ -413,7 +367,7 @@ In: \bbtitle{22nd USENIX Symposium on Networked Systems Design and
 \end{barticle}
 \endbibitem
 
-%%% 22
+%%% 20
 \bibitem[\protect\citeauthoryear{Yasmin et~al.}{2024}]{yasmin2024}
 \begin{botherref}
 \oauthor{\bsnm{Yasmin}, \binits{J.}},
@@ -427,7 +381,7 @@ arXiv preprint arXiv:2406.00180
 \end{botherref}
 \endbibitem
 
-%%% 23
+%%% 21
 \bibitem[\protect\citeauthoryear{Tiwari et~al.}{2025}]{tiwari2025}
 \begin{bchapter}
 \bauthor{\bsnm{Tiwari}, \binits{S.}},
@@ -445,7 +399,7 @@ In: \bbtitle{Proceedings of the 22nd International Conference on Mining
 \end{bchapter}
 \endbibitem
 
-%%% 24
+%%% 22
 \bibitem[\protect\citeauthoryear{{Cronitor}}{2026}]{cronitor}
 \begin{botherref}
 \oauthor{\bsnm{{Cronitor}}}:
@@ -456,7 +410,7 @@ Accessed 20 December
 \end{botherref}
 \endbibitem
 
-%%% 25
+%%% 23
 \bibitem[\protect\citeauthoryear{{systemd project}}{2026}]{systemdtimer}
 \begin{botherref}
 \oauthor{\bsnm{{systemd project}}}:
@@ -467,7 +421,7 @@ Accessed 20 December
 \end{botherref}
 \endbibitem
 
-%%% 26
+%%% 24
 \bibitem[\protect\citeauthoryear{{The Kubernetes Authors}}{2026a}]{k8ssource}
 \begin{botherref}
 \oauthor{\bsnm{{The Kubernetes Authors}}}:
@@ -479,7 +433,7 @@ Default branch, retrieved 20 December
 \end{botherref}
 \endbibitem
 
-%%% 27
+%%% 25
 \bibitem[\protect\citeauthoryear{{The Kubernetes Authors}}{2026b}]{k8scronjob}
 \begin{botherref}
 \oauthor{\bsnm{{The Kubernetes Authors}}}:
@@ -490,7 +444,7 @@ Accessed 20 December
 \end{botherref}
 \endbibitem
 
-%%% 28
+%%% 26
 \bibitem[\protect\citeauthoryear{Gr{\"o}nholm}{2026}]{apscheduler}
 \begin{botherref}
 \oauthor{\bsnm{Gr{\"o}nholm}, \binits{A.}}:
@@ -501,7 +455,7 @@ Accessed 20 December
 \end{botherref}
 \endbibitem
 
-%%% 29
+%%% 27
 \bibitem[\protect\citeauthoryear{{Apache Software
   Foundation}}{2026}]{airflowsrc}
 \begin{botherref}
@@ -514,7 +468,7 @@ Retrieved 20 December
 \end{botherref}
 \endbibitem
 
-%%% 30
+%%% 28
 \bibitem[\protect\citeauthoryear{{Temporal Technologies}}{2026a}]{temporalsrc}
 \begin{botherref}
 \oauthor{\bsnm{{Temporal Technologies}}}:
@@ -526,7 +480,7 @@ Default branch, retrieved 20 December
 \end{botherref}
 \endbibitem
 
-%%% 31
+%%% 29
 \bibitem[\protect\citeauthoryear{{Temporal Technologies}}{2026b}]{temporaldocs}
 \begin{botherref}
 \oauthor{\bsnm{{Temporal Technologies}}}:
